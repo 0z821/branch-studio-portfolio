@@ -1,0 +1,82 @@
+.otome .o-textplay {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.otome .o-play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(190px, 23vw, 320px);
+  gap: 16px;
+}
+.otome .o-play-main {
+  min-width: 0;
+}
+.otome .o-route-picker,
+.otome .o-play-filter {
+  margin: 12px 22px;
+  display: block;
+}
+.otome .o-route-picker > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.otome .o-compare-plays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.otome .o-compare-plays article + article {
+  border-left: 1px solid var(--o-line);
+}
+.otome .o-play-records {
+  background: var(--o-panel);
+  border-left: 1px solid var(--o-line);
+  padding: 18px;
+  align-self: start;
+}
+.otome .o-play-records .o-choice {
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 6px 0;
+  width: 100%;
+}
+.otome .o-play-records summary {
+  cursor: pointer;
+  color: var(--o-text-2);
+}
+.otome .o-textplay .o-play-top {
+  flex-wrap: wrap;
+}
+.otome .o-panel-foot textarea {
+  width: 100%;
+  min-height: 56px;
+}
+.otome .o-textplay .o-meter .delta {
+  animation: o-delta-fade 0.5s ease-out forwards;
+}
+@keyframes o-delta-fade {
+  0% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 800px) {
+  .otome .o-play-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .otome .o-play-records {
+    border-left: 0;
+    border-top: 1px solid var(--o-line);
+  }
+  .otome .o-compare-plays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

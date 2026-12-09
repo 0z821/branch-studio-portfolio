@@ -1,0 +1,74 @@
+.otome .o-pipeline-progress {
+  margin: 0;
+  padding: 8px 22px;
+  background: var(--o-rose-wash);
+}
+.otome .o-plan-page {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 20px clamp(14px, 4vw, 60px);
+}
+.otome .o-plan-page .o-card {
+  padding: 14px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.otome .o-plan-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.otome .o-plan-page th,
+.otome .o-plan-page td {
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--o-line-soft);
+}
+.otome .o-plan-page textarea {
+  width: 100%;
+  min-height: 3em;
+}
+.otome .o-plan-page h3 {
+  margin-top: 24px;
+}
+.otome .o-plan-page section > div {
+  margin: 8px 0;
+}
+.otome .o-evidence-row label {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  margin-block: 5px;
+}
+.otome .o-evidence-row label > span {
+  color: var(--o-text-2);
+}
+.otome .o-invalid {
+  border-inline-start: 3px solid var(--o-block, #b44b49);
+  padding-inline-start: 8px;
+}
+.otome .o-production-text {
+  white-space: pre-wrap;
+  font: inherit;
+}
+
+.otome .o-film-page {
+  background: #101012;
+  color: #f3eff2;
+}
+.otome .o-film-page select {
+  color-scheme: dark;
+}
+.otome .o-film-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: 12px;
+}
+.otome .o-film-panels > section {
+  min-height: 300px;
+}
+.otome .o-film-page .o-tools {
+  flex-wrap: wrap;
+}

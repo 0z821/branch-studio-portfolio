@@ -1,0 +1,47 @@
+{
+  "nextId": 7,
+  "characters": [
+    {
+      "id": "zhixia", "name": "沈知夏", "role": "heroine",
+      "identity": "衡庐拍卖行鉴定部新来的助理。父亲沈柏舟是古画修复师，七年前失踪。",
+      "address": "自称「我」。叫顾衍「顾老师」，叫陆星野「星野」。",
+      "voice": "句子短，先观察后开口。紧张时会攥东西。",
+      "wont": "不会在没有亲眼看到的事上作证。",
+      "secret": "认得父亲留在作品上的燕子刻痕。",
+      "source": [{ "type": "source", "lines": [17, 19] }, { "type": "source", "lines": [59, 59] }]
+    },
+    {
+      "id": "guyan", "name": "顾衍", "role": "love_interest",
+      "identity": "衡庐拍卖行首席鉴定师，知夏的直属上司。",
+      "address": "叫知夏「沈助理」。只在结局「并肩落槌」里改口叫「知夏」。",
+      "voice": "话短，不解释，多用祈使句。关心用动作表示，不说出口。",
+      "wont": "不会当众让她难堪。不会主动提起她的私事。",
+      "secret": "周一就知道《雾港》是赝品，因为委托人是董事长而没有声张。",
+      "source": [{ "type": "source", "lines": [7, 7] }, { "type": "source", "lines": [12, 12] }, { "type": "source", "lines": [51, 53] }]
+    },
+    {
+      "id": "lu", "name": "陆星野", "role": "love_interest",
+      "identity": "财经记者，知夏的旧邻居，从小认识。",
+      "address": "叫知夏「夏夏」，叫她父亲「沈叔叔」。",
+      "voice": "话多，爱用玩笑盖住认真的话。会直接说出自己看到的细节。",
+      "wont": "不会对她撒谎。不会不告诉她就发稿。",
+      "secret": "跟了衡庐周五压轴半个月。",
+      "source": [{ "type": "source", "lines": [29, 29] }, { "type": "source", "lines": [59, 59] }, { "type": "source", "lines": [74, 76] }]
+    }
+  ],
+  "facts": [
+    { "id": "F1", "text": "《雾港》是赝品", "status": "confirmed", "scope": { "type": "global" },
+      "source": { "type": "source", "lines": [12, 12] } },
+    { "id": "F2", "text": "拍卖在周五晚八点落槌", "status": "confirmed", "scope": { "type": "global" },
+      "source": { "type": "source", "lines": [73, 73] } },
+    { "id": "F3", "text": "知夏的父亲沈柏舟全剧不露面，只通过记号、笔迹、明信片出现", "status": "confirmed", "scope": { "type": "global" },
+      "source": { "type": "plan", "round": 1 } },
+    { "id": "F4", "text": "《雾港》由知夏的父亲经手，背面有他的燕子刻痕", "status": "confirmed", "scope": { "type": "global" },
+      "source": { "type": "source", "lines": [17, 19] } },
+    { "id": "F5", "text": "委托送拍《雾港》的人是董事长周启年", "status": "confirmed", "scope": { "type": "global" },
+      "source": { "type": "source", "lines": [51, 51] } },
+    { "id": "F6", "text": "知夏知道画是父亲画的", "status": "confirmed",
+      "scope": { "type": "route", "edges": ["e4"] },
+      "source": { "type": "plan", "round": 2 } }
+  ]
+}

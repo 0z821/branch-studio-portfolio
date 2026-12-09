@@ -1,0 +1,20 @@
+name: 测试
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 只跑确定性单元测试。真实模型评测（npm run eval）要密钥、要花钱、结果不稳定，不适合当红绿灯。
+jobs:
+  unit:
+    name: 单元测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test

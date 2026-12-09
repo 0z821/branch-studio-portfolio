@@ -1,0 +1,287 @@
+/* 乙女向模式的样式。全部规则都在 .otome 之下，不影响其他模式。
+   用法见 spec/07-界面视觉.md。 */
+
+/* ---------- 1. 颜色、字体、尺寸 ---------- */
+.otome {
+  /* 底色：中性黑画布、近黑面板、炭灰卡片和浮层 */
+  --o-bg: #060606;
+  --o-panel: #0d0d0e;
+  --o-surface: #131315;
+  --o-raised: #1c1c1d;
+  --o-line: #414043;
+  --o-edge: #7c7982;
+  --o-line-soft: #303033;
+
+  /* 文字 */
+  --o-text: #f5f5f5;
+  --o-text-2: #d5d5d6;
+  --o-text-3: #aaa8ae;
+
+  /* 亮粉标示交互，金色标示版本和状态，淡紫标示助手和条件 */
+  --o-rose: #f68cab;
+  --o-rose-light: #fbadc6;
+  --o-rose-deep: #f882a4;
+  --o-rose-wash: rgba(246, 140, 171, 0.15);
+  --o-rose-ink: #170d12;            /* 粉底上的字 */
+  --o-gold: #efbd70;
+  --o-gold-wash: rgba(239, 189, 112, 0.12);
+  --o-lilac: #c7b9e6;
+  --o-lilac-wash: rgba(199, 185, 230, 0.13);
+
+  /* 状态 */
+  --o-ok: #86d6bb;
+  --o-ok-wash: rgba(134, 214, 187, 0.12);
+  --o-warn: #f2ba6a;
+  --o-warn-wash: rgba(242, 186, 106, 0.13);
+  --o-block: #f2757c;
+  --o-block-wash: rgba(242, 117, 124, 0.13);
+
+  /* 可攻略角色的颜色：按 meta.loveInterests 的顺序取，不按名字 */
+  --o-c1: #91b2fa;
+  --o-c2: #ffb166;
+  --o-c3: #86d6bb;
+  --o-c4: #dba6f2;
+
+  --o-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+  --o-r-sm: 8px;
+  --o-r: 12px;
+  --o-r-lg: 16px;
+  --o-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  color: var(--o-text);
+  background: var(--o-bg);
+}
+.otome [data-c="1"] { --c: var(--o-c1); }
+.otome [data-c="2"] { --c: var(--o-c2); }
+.otome [data-c="3"] { --c: var(--o-c3); }
+.otome [data-c="4"] { --c: var(--o-c4); }
+.otome [data-c="me"] { --c: var(--o-rose); }
+
+.otome .o-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.otome .o-icon.fill { fill: currentColor; stroke: none; }
+
+/* ---------- 2. 基础元件 ---------- */
+.otome .o-title { font-family: var(--o-serif); font-weight: 600; letter-spacing: 0.04em; color: var(--o-text); }
+.otome .o-muted { color: var(--o-text-2); }
+.otome .o-faint { color: var(--o-text-3); }
+
+.otome .o-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--o-line); background: var(--o-raised); color: var(--o-text); font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; }
+.otome .o-btn:hover { border-color: var(--o-rose-deep); background: var(--o-line-soft); }
+.otome .o-btn:active { transform: scale(0.98); }
+.otome .o-btn:focus-visible, .otome .o-input:focus-visible { outline: 2px solid var(--o-rose); outline-offset: 2px; }
+.otome .o-btn.primary { border: 0; color: var(--o-rose-ink); font-weight: 600; background: linear-gradient(135deg, var(--o-rose-light), var(--o-rose-deep)); box-shadow: 0 6px 18px var(--o-rose-wash); }
+.otome .o-btn.primary:hover { filter: brightness(1.06); }
+.otome .o-btn.ghost { background: transparent; border-color: transparent; color: var(--o-text-2); }
+.otome .o-btn.ghost:hover { color: var(--o-text); background: var(--o-raised); }
+.otome .o-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; filter: none; }
+.otome .o-btn.sm { height: 26px; padding: 0 10px; font-size: 12px; }
+
+.otome .o-input { width: 100%; border-radius: var(--o-r); border: 1px solid var(--o-line); background: var(--o-bg); color: var(--o-text); padding: 10px 12px; line-height: 1.7; resize: vertical; }
+.otome .o-input::placeholder { color: var(--o-text-3); }
+
+/* 小标签。默认灰；加 rose / gold / lilac / ok / warn / block 换色；加 data-c 用角色色 */
+.otome .o-tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; line-height: 1; white-space: nowrap; color: var(--o-text-2); background: var(--o-raised); border: 1px solid var(--o-line-soft); }
+.otome .o-tag.rose { color: var(--o-rose); background: var(--o-rose-wash); border-color: transparent; }
+.otome .o-tag.gold { color: var(--o-gold); background: var(--o-gold-wash); border-color: transparent; }
+.otome .o-tag.lilac { color: var(--o-lilac); background: var(--o-lilac-wash); border-color: transparent; }
+.otome .o-tag.ok { color: var(--o-ok); background: var(--o-ok-wash); border-color: transparent; }
+.otome .o-tag.warn { color: var(--o-warn); background: var(--o-warn-wash); border-color: transparent; }
+.otome .o-tag.block { color: var(--o-block); background: var(--o-block-wash); border-color: transparent; }
+.otome .o-tag[data-c] { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border-color: transparent; }
+.otome .o-tag .o-icon { width: 11px; height: 11px; }
+
+.otome .o-card { background: var(--o-surface); border: 1px solid var(--o-line-soft); border-radius: var(--o-r-lg); }
+.otome .o-hair { height: 1px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--o-gold) 20%, var(--o-gold) 80%, transparent); opacity: 0.45; }
+
+/* ---------- 3. 顶部和版本条 ---------- */
+.otome .o-header { display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 22px; background: var(--o-panel); border-bottom: 1px solid var(--o-line); }
+.otome .o-brand { display: flex; align-items: center; gap: 10px; font-family: var(--o-serif); font-size: 17px; letter-spacing: 0.08em; }
+.otome .o-brand-mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: var(--o-rose-ink); background: var(--o-rose); }
+.otome .o-project { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--o-line); color: var(--o-text); background: transparent; }
+.otome .o-steps { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+.otome .o-step { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; color: var(--o-text-3); font-size: 12.5px; }
+.otome .o-step b { font-family: var(--o-serif); font-weight: 600; font-size: 12px; }
+.otome .o-step.done { color: var(--o-text-2); }
+.otome .o-step.on { color: var(--o-rose); background: var(--o-rose-wash); }
+.otome .o-step.off { opacity: 0.45; }
+.otome .o-spacer { flex: 1; }
+
+.otome .o-versionbar { display: inline-flex; align-items: center; height: 34px; border-radius: 999px; background: var(--o-panel); border: 1px solid var(--o-line); box-shadow: var(--o-shadow); overflow: hidden; }
+.otome .o-versionbar button { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--o-text-2); font-size: 12.5px; cursor: pointer; }
+.otome .o-versionbar button + button { border-left: 1px solid var(--o-line-soft); }
+.otome .o-versionbar button:hover { background: var(--o-raised); color: var(--o-text); }
+.otome .o-versionbar .ver { font-family: var(--o-serif); color: var(--o-gold); font-weight: 600; letter-spacing: 0.04em; }
+.otome .o-versionbar .has-warn { color: var(--o-warn); }
+.otome .o-versionbar .has-block { color: var(--o-block); }
+
+/* ---------- 4. 画布：节点和连线 ---------- */
+.otome .o-canvas { background-color: var(--o-bg); background-image: radial-gradient(circle, color-mix(in srgb, var(--o-edge) 24%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; }
+.otome .o-node { width: 216px; padding: 12px 14px; border-radius: var(--o-r-lg); background: var(--o-surface); border: 1px solid var(--o-line); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.otome .o-node-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.otome .o-node-title { font-family: var(--o-serif); font-size: 14.5px; font-weight: 600; letter-spacing: 0.03em; }
+.otome .o-node-text { margin-top: 5px; font-size: 12px; line-height: 1.65; color: var(--o-text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.otome .o-node-foot { display: flex; gap: 6px; margin-top: 9px; }
+.otome .o-node.selected { border-color: var(--o-rose); box-shadow: 0 0 0 1px var(--o-rose), 0 4px 14px rgba(0, 0, 0, 0.35); }
+.otome .o-node.changed { border-color: var(--o-gold); }
+.otome .o-node.pending { border-style: dashed; }
+.otome .o-node.ending { border-color: color-mix(in srgb, var(--c, var(--o-gold)) 55%, var(--o-line)); background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--o-gold)) 9%, var(--o-surface)), var(--o-surface) 60%); }
+.otome .o-node { position: relative; }
+.otome .o-node .o-corner { position: absolute; top: -10px; right: 12px; background: color-mix(in srgb, var(--o-gold) 20%, var(--o-surface)); }
+
+.otome .o-edge-path { fill: none; stroke: var(--o-edge); stroke-width: 1.5; }
+.otome .o-edge-path.changed { stroke: var(--o-gold); }
+.otome .o-edge-label { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; color: var(--o-text); background: var(--o-raised); border: 1px solid var(--o-line); white-space: nowrap; }
+.otome .o-edge-label .fx { color: var(--c, var(--o-text-2)); display: inline-flex; align-items: center; gap: 3px; }
+.otome .o-edge-label .fx .o-clue-icon { color: var(--o-gold); }
+.otome .o-edge-label.auto { color: var(--o-text-2); border-style: dashed; }
+
+/* ---------- 5. 正文：编辑器和试玩共用的行样式 ---------- */
+.otome .o-line { margin: 0; font-size: 14px; line-height: 1.95; color: var(--o-text); }
+.otome .o-line.action { color: var(--o-text-3); }                 /* △ 开头的动作行 */
+.otome .o-line.thought { color: var(--o-text-2); }                /* 女主的心里话 */
+.otome .o-line .who { color: var(--c, var(--o-text)); font-weight: 600; margin-right: 2px; }
+
+.otome .o-seg { position: relative; padding: 10px 12px; border-radius: var(--o-r); border: 1px solid var(--o-line-soft); background: var(--o-bg); }
+.otome .o-seg + .o-seg { margin-top: 8px; }
+.otome .o-seg.cond { border-color: transparent; background: var(--o-lilac-wash); box-shadow: inset 3px 0 0 var(--o-lilac); }
+.otome .o-seg-when { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11.5px; color: var(--o-lilac); }
+
+/* ---------- 6. 导演助手 ---------- */
+.otome .o-panel { display: flex; flex-direction: column; background: var(--o-panel); border-left: 1px solid var(--o-line); }
+.otome .o-panel-head { display: flex; align-items: center; gap: 8px; padding: 16px 18px 12px; }
+.otome .o-panel-body { flex: 1; overflow: auto; padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.otome .o-panel-foot { padding: 12px 18px 16px; border-top: 1px solid var(--o-line-soft); }
+.otome .o-director-progress { display: flex; align-items: center; gap: 8px; padding: 0 0 8px; color: var(--o-lilac); font-size: 12px; }
+.otome .o-director-progress:empty { padding: 0; }
+.otome .o-director-progress span { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; animation: o-pulse 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .otome .o-director-progress span { animation: none; } }
+.otome .o-avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--o-lilac); background: var(--o-lilac-wash); }
+
+.otome .o-msg { max-width: 92%; padding: 9px 13px; font-size: 13px; line-height: 1.75; border-radius: 16px; }
+.otome .o-msg.user { align-self: flex-end; color: var(--o-rose-ink); background: linear-gradient(135deg, var(--o-rose-light), var(--o-rose)); border-bottom-right-radius: 5px; }
+.otome .o-msg.bot { align-self: flex-start; background: var(--o-raised); border-bottom-left-radius: 5px; }
+.otome .o-steplist { align-self: flex-start; display: grid; gap: 5px; padding-left: 4px; font-size: 12px; color: var(--o-text-3); }
+.otome .o-steplist li { list-style: none; display: flex; align-items: center; gap: 7px; }
+.otome .o-steplist li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--o-lilac); opacity: 0.7; }
+.otome .o-steplist li.running { color: var(--o-lilac); }
+.otome .o-steplist li.running::before { animation: o-pulse 1.1s ease-in-out infinite; }
+@keyframes o-pulse { 50% { transform: scale(1.9); opacity: 0.25; } }
+
+/* 变更单 */
+.otome .o-patch { align-self: stretch; border-radius: var(--o-r-lg); background: var(--o-panel); border: 1px solid var(--o-line); overflow: hidden; }
+.otome .o-patch-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
+.otome .o-patch-sec { padding: 12px 14px; border-top: 1px solid var(--o-line-soft); }
+.otome .o-patch-sec > h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; color: var(--o-text-3); }
+.otome .o-op + .o-op { margin-top: 12px; }
+.otome .o-op-where { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12.5px; }
+.otome .o-op-where a { color: var(--o-text); font-family: var(--o-serif); font-weight: 600; text-decoration: none; border-bottom: 1px dotted var(--o-text-3); cursor: pointer; }
+.otome .o-diff { border-radius: var(--o-r-sm); overflow: hidden; font-size: 12.5px; line-height: 1.75; }
+.otome .o-diff p { margin: 0; padding: 6px 10px 6px 30px; position: relative; }
+.otome .o-diff p::before { position: absolute; left: 10px; font-size: 11px; opacity: 0.8; }
+.otome .o-diff .del { color: var(--o-text-3); background: rgba(255, 255, 255, 0.03); text-decoration: line-through; text-decoration-color: var(--o-text-3); }
+.otome .o-diff .del::before { content: "原"; text-decoration: none; display: inline-block; }
+.otome .o-diff .add { color: var(--o-text); background: var(--o-rose-wash); }
+.otome .o-diff .add::before { content: "改"; color: var(--o-rose); }
+.otome .o-op-why { margin: 6px 0 0; font-size: 12px; color: var(--o-text-2); }
+.otome .o-impact { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.otome .o-impact div { padding: 8px 10px; border-radius: var(--o-r-sm); background: var(--o-raised); }
+.otome .o-impact b { display: block; font-family: var(--o-serif); font-size: 19px; font-weight: 600; }
+.otome .o-impact span { font-size: 11.5px; color: var(--o-text-3); }
+.otome .o-issue { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.6; }
+.otome .o-issue + .o-issue { margin-top: 8px; }
+.otome .o-patch-actions { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--o-line-soft); background: var(--o-surface); }
+
+/* ---------- 7. 文字试玩 ---------- */
+.otome .o-play { background: var(--o-bg); }
+.otome .o-play-top { display: flex; align-items: center; gap: 8px; padding: 14px 22px; }
+.otome .o-meter { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+.otome .o-meter b { font-family: var(--o-serif); font-size: 14px; }
+.otome .o-meter .delta { font-size: 11.5px; opacity: 0.85; animation: o-rise .5s ease-out both; }
+@keyframes o-rise { from { transform: translateY(5px); opacity: 0; } }
+.otome .o-stage { width: min(640px, 100% - 44px); margin: 0 auto; padding: 8px 0 40px; }
+.otome .o-scene-title { display: flex; align-items: center; gap: 12px; margin: 18px 0 16px; font-family: var(--o-serif); font-size: 18px; font-weight: 600; letter-spacing: 0.12em; color: var(--o-text); }
+.otome .o-scene-title::before, .otome .o-scene-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--o-edge)); }
+.otome .o-scene-title::after { transform: scaleX(-1); }
+.otome .o-stage .o-line { font-size: 15px; line-height: 2.1; }
+.otome .o-stage .o-line.only { background: var(--o-lilac-wash); box-shadow: -10px 0 0 var(--o-lilac-wash), 10px 0 0 var(--o-lilac-wash); border-radius: 2px; }
+.otome .o-stage .o-line.new { background: var(--o-gold-wash); box-shadow: -10px 0 0 var(--o-gold-wash), 10px 0 0 var(--o-gold-wash); }
+.otome .o-choices { display: grid; gap: 10px; margin-top: 26px; }
+.otome .o-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: var(--o-r-lg); border: 1px solid var(--o-line); background: var(--o-surface); color: var(--o-text); font-size: 14.5px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+.otome .o-choice:hover { border-color: var(--o-rose); background: var(--o-rose-wash); transform: translateY(-1px); }
+.otome .o-ending { margin-top: 30px; padding: 26px 24px; text-align: center; border-radius: var(--o-r-lg); border: 1px solid color-mix(in srgb, var(--c, var(--o-gold)) 50%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--o-gold)) 10%, transparent), transparent); }
+.otome .o-ending h3 { margin: 10px 0 4px; font-family: var(--o-serif); font-size: 22px; letter-spacing: 0.16em; }
+
+/* ---------- 8. 项目设定 ---------- */
+.otome .o-char { padding: 14px 16px; border-radius: var(--o-r-lg); background: var(--o-surface); border: 1px solid var(--o-line-soft); border-top: 2px solid var(--c); }
+.otome .o-char-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.otome .o-char-mono { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--o-serif); font-size: 16px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.otome .o-char dl { margin: 0; display: grid; grid-template-columns: 44px 1fr; gap: 6px 10px; font-size: 12.5px; line-height: 1.65; }
+.otome .o-char dt { color: var(--o-text-3); }
+.otome .o-char dd { margin: 0; color: var(--o-text-2); }
+.otome .o-fact { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--o-line-soft); font-size: 13px; }
+.otome .o-fact .id { font-family: var(--o-serif); color: var(--o-text-3); }
+.otome .o-fact.rejected .txt { color: var(--o-text-3); text-decoration: line-through; }
+
+/* ---------- 9. 空状态和加载 ---------- */
+.otome .o-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; color: var(--o-text-3); text-align: center; }
+.otome .o-empty .o-icon { width: 22px; height: 22px; color: var(--o-rose); opacity: 0.8; }
+.otome .o-skeleton { border-radius: var(--o-r-sm); background: linear-gradient(90deg, var(--o-raised), var(--o-line-soft), var(--o-raised)); background-size: 200% 100%; animation: o-shimmer 1.4s linear infinite; }
+@keyframes o-shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .otome *, .otome *::before { animation: none !important; transition: none !important; }
+}
+
+/* Workspace layout */
+.app-shell.otome {display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;background:var(--o-bg);color:var(--o-text);}
+.otome .o-header,.otome .o-worksteps,.otome .o-side-nav {flex-shrink:0;}
+.otome .o-header {flex-wrap:wrap;height:auto;min-height:52px;padding-block:7px;gap:10px;}
+.otome .o-header .o-brand {font-family:var(--o-serif);font-size:18px;white-space:nowrap;}
+.otome .o-spacer {flex:1;}
+.otome select,.otome input:not([type=checkbox]):not([type=radio]),.otome textarea {background:var(--o-bg);border:1px solid var(--o-line);color:var(--o-text);border-radius:8px;padding:6px 8px;max-width:100%;font:inherit;}
+.otome select:focus-visible,.otome button:focus-visible,.otome textarea:focus-visible,.otome input:focus-visible {outline:2px solid var(--o-rose);outline-offset:2px;}
+.otome .o-worksteps,.otome .o-side-nav,.otome .o-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.otome .o-worksteps,.otome .o-side-nav {background:var(--o-panel);border-bottom:1px solid var(--o-line);padding:8px 16px;}
+.otome .o-worksteps button,.otome .o-directory button {background:transparent;border:0;color:var(--o-text-2);padding:8px 12px;cursor:pointer;border-radius:8px;}
+.otome .o-worksteps button[aria-current],.otome .o-directory .active {color:var(--o-rose);background:var(--o-rose-wash);}
+.otome .o-worksteps button:disabled {opacity:.45;cursor:default;}
+.otome .o-workbench {display:grid;grid-template-columns:clamp(140px,13vw,215px) minmax(0,1fr) clamp(290px,27vw,430px);flex:1;min-height:0;}
+.otome .o-directory,.otome .o-side {background:var(--o-surface);min-height:0;}
+.otome .o-directory {overflow-y:auto;padding:14px 8px;border-right:1px solid var(--o-line-soft);}
+.otome .o-directory>button {display:flex;gap:8px;align-items:center;text-align:left;width:100%;min-height:32px;font-size:13px;}
+.otome small {color:var(--o-text-3);}
+.otome .o-flow {position:relative;min-width:0;min-height:0;}
+.otome .o-side {display:flex;flex-direction:column;border-left:1px solid var(--o-line);}
+.otome .o-side-body,.otome .o-director-wrap {flex:1;min-height:0;overflow:auto;}
+.otome .o-director-wrap {height:100%;}
+.otome .o-inspect,.otome .o-drawer,.otome .o-form-dialog {padding:18px;}
+.otome .o-inspect {display:grid;gap:10px;}
+.otome .o-inspect h2,.otome .o-drawer h2,.otome .o-reading h2 {font-size:19px;margin:2px 0 10px;}
+.otome .o-inspect label,.otome .o-form-dialog label {display:grid;gap:4px;color:var(--o-text-2);font-size:13px;}
+.otome .o-segment-text {position:relative;min-height:42px;cursor:text;}
+.otome .o-overlay-editor {position:absolute;inset:0;opacity:0;cursor:text;height:100%;}
+.otome .o-segment-text textarea:not(.o-overlay-editor) {min-height:96px;width:100%;}
+.otome .o-drawer,.otome .o-form-dialog {position:fixed;z-index:12;background:var(--o-surface);color:var(--o-text);border:1px solid var(--o-line);box-shadow:var(--o-shadow);}
+.otome .o-drawer {inset:0 0 0 auto;width:min(580px,94vw);overflow:auto;}
+.otome .o-form-dialog {inset:5vh auto auto 50%;transform:translateX(-50%);width:min(540px,92vw);max-height:90dvh;overflow:auto;border-radius:16px;}
+.otome .o-form-dialog label {margin-bottom:10px;}
+.otome .o-reading {display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0;}
+.otome .o-reading>section {overflow:auto;padding:22px;border-right:1px solid var(--o-line-soft);}
+.otome .o-reading .o-line small,.otome .o-evidence-row small {margin-right:10px;}
+.otome .o-highlight {background:var(--o-gold-wash);}
+.otome .o-evidence-row {display:block;width:100%;min-height:40px;background:transparent;color:var(--o-text);text-align:left;border:0;border-bottom:1px solid var(--o-line-soft);padding:8px;}
+.otome .o-evidence-row:hover,.otome .o-different {background:var(--o-rose-wash);}
+.otome .o-history {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 2px;border-bottom:1px solid var(--o-line-soft);}
+.otome .o-compare {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.otome .o-compare p {white-space:pre-wrap;padding:7px;margin:0;}
+.otome .o-alert {padding:5px 18px;background:var(--o-warn-wash);color:var(--o-warn);}
+.otome .react-flow__controls-button {background:var(--o-raised);border-color:var(--o-line);fill:var(--o-text);}
+@media(max-width:850px){.otome .o-workbench{grid-template-columns:minmax(0,1fr) minmax(240px,40%);}.otome .o-directory{display:none}}
+@media(max-width:580px){.otome .o-workbench{grid-template-columns:1fr;grid-template-rows:minmax(180px,.9fr) minmax(200px,1fr);}.otome .o-reading{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.otome .o-header{gap:4px;padding-inline:8px}.otome .o-worksteps{padding-inline:5px;gap:0}}
+.app-shell.otome {padding:0;}
+.otome .o-header select {width:auto;max-width:min(32vw,300px);}
+.otome .o-tools select {width:auto;}
+.otome .o-workspace-screen {display:flex;flex-direction:column;flex:1;min-height:0;}
+.otome .o-workspace-screen[hidden] {display:none;}
+.otome .o-textplay {height:100dvh;width:100%;}
+.otome .o-segment-text textarea,.otome .o-segment-text textarea:not(.o-overlay-editor) {position:absolute;inset:0;height:100%;width:100%;min-height:0;resize:none;}

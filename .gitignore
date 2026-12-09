@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env
+.env.*
+.DS_Store
+
+data/projects/
+data/checkpoints.sqlite
+.e2e-data/
+
+.langgraph_api/
+
+data/prompts/

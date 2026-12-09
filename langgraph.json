@@ -1,0 +1,5 @@
+{
+  "graphs": {
+    "director": "./agent/studio.mjs:director"
+  }
+}

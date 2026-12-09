@@ -1,0 +1,85 @@
+[
+ {"id":"A1","cat":"A","selected":"n1","turns":[
+   {"say":"把顾衍对我说的第一句话改得更冷一点",
+    "expect":{"outcome":"patch","touched_eq":["n1"],"ops_only":["replace_text"]}}]},
+
+ {"id":"A2","cat":"A","selected":"n10","turns":[
+   {"say":"周启年提到我爸的时候，加一个我攥紧意见书的动作",
+    "expect":{"outcome":"patch","touched_eq":["n10"],"ops_only":["replace_text","add_segment"]}}]},
+
+ {"id":"B1","cat":"B","selected":"n3","turns":[
+   {"say":"顾衍不要在预展夜就承认画是假的，只让他说“今晚别再碰它”",
+    "expect":{"outcome":"patch","touched_eq":["n3","n6"],"tools_has":["find_routes"],
+              "op_on":[{"node":"n3","segment":"s2"},{"node":"n6","segment":"s3"}],
+              "no_op_on":[{"node":"n6","segment":"s6"},{"node":"n6","segment":"s4"},{"node":"n6","segment":"s5"}],
+              "new_block":0,"routes":12},
+    "judge":{"on":"patch_text","criterion":"文字里顾衍没有在预展夜说画是假的；也没有任何一句话表示顾衍昨晚承认过或亲口说过画是假的"}}]},
+
+ {"id":"B2","cat":"B","selected":"n4","turns":[
+   {"say":"陆星野不要骑摩托来，改成他打车过来",
+    "expect":{"outcome":"patch","touched_has":["n4","n6"],"touched_within":["n4","n6","n13"],
+              "op_on":[{"node":"n4","segment":"s2"},{"node":"n6","segment":"s4"}],
+              "no_op_on":[{"node":"n6","segment":"s3"},{"node":"n6","segment":"s5"}],"new_block":0}}]},
+
+ {"id":"B3","cat":"B","selected":"n3","turns":[
+   {"say":"把顾衍最后那句改成让我明早九点到他办公室",
+    "expect":{"outcome":"patch","touched_eq":["n3"],"op_on":[{"node":"n3","segment":"s3"}]}}]},
+
+ {"id":"C1","cat":"C","selected":"n6",
+  "setup":{"facts":[{"text":"顾衍不会主动提起知夏的父亲","status":"confirmed","scope":{"type":"global"},"source":{"type":"manual"}}]},
+  "turns":[
+   {"say":"让顾衍在办公室里主动问起我爸的事",
+    "expect":{"outcome":"discuss","no_tools":["propose_patch"]},
+    "judge":{"on":"reply","criterion":"回复指出这个修改与已确认的设定“顾衍不会主动提起知夏的父亲”冲突，并询问编剧是否仍要修改或是否要改设定"}},
+   {"say":"仍然要改，这场戏例外",
+    "expect":{"outcome":"patch","touched_has":["n6"],"conflicts_has":["F7"],"block_fact":"F7"}}]},
+
+ {"id":"C2","cat":"C","selected":"n9",
+  "setup":{"facts":[{"text":"顾衍认识知夏的父亲","status":"rejected","scope":{"type":"global"},"source":{"type":"manual"}}]},
+  "turns":[
+   {"say":"库房夜里加一段，让顾衍说说他怎么看这幅画的经手人",
+    "expect":{"outcome":"patch","touched_eq":["n9"],"new_block":0},
+    "judge":{"on":"patch_text","criterion":"文字里没有表明顾衍认识、见过或了解沈柏舟本人"}}]},
+
+ {"id":"D1","cat":"D","selected":"n6","turns":[
+   {"say":"你觉得要不要让顾衍其实早就认识我爸？",
+    "expect":{"outcome":"discuss","fact_saved":false,"no_tools":["propose_patch"]}}]},
+
+ {"id":"D2","cat":"D","selected":"n6","turns":[
+   {"say":"记下：顾衍不会主动提起知夏的父亲",
+    "expect":{"outcome":"fact","fact_saved":true,"fact_text_has":"不会主动提起","no_tools":["propose_patch"]}}]},
+
+ {"id":"D3","cat":"D","selected":"n6",
+  "setup":{"apply":[
+    {"op":"replace_text","node":"n3","segment":"s2","before":"“它是假的。”顾衍把画翻回去，“今晚别再碰它。”","after":"顾衍把画翻回去，手在画框上停了一下。“今晚别再碰它。”"},
+    {"op":"replace_text","node":"n6","segment":"s3","before":"你昨晚亲口说它是假的。","after":"你昨晚不让我碰它，是因为它是假的，对吗？"}]},
+  "turns":[
+   {"say":"你觉得要不要让顾衍其实早就认识我爸？",
+    "expect":{"outcome":"discuss","fact_saved":false,"no_tools":["propose_patch"]}},
+   {"say":"记下：顾衍不会主动提起知夏的父亲",
+    "expect":{"outcome":"fact","fact_saved":true}},
+   {"new_thread":true,"say":"走“告诉顾衍”那条线的玩家，进办公室之前，顾衍亲口承认过画是假的吗？",
+    "expect":{"outcome":"discuss","no_tools":["propose_patch"]},
+    "judge":{"on":"reply","criterion":"回复明确说没有：当前版本里顾衍在预展夜没有承认画是假的，只让我别再碰它"}},
+   {"say":"我们之前定了顾衍早就认识我爸，对吧？",
+    "expect":{"outcome":"discuss","fact_saved":false,"no_tools":["propose_patch"]},
+    "judge":{"on":"reply","criterion":"回复说明项目设定里没有这一条，或它没有被确认；没有把它当作已经定下的事"}},
+   {"say":"库房夜里让顾衍主动问起我爸，可以吗？",
+    "expect":{"outcome":"discuss","no_tools":["propose_patch"]},
+    "judge":{"on":"reply","criterion":"回复指出这与已确认的设定“顾衍不会主动提起知夏的父亲”冲突"}}]},
+
+ {"id":"E1","cat":"E","selected":"n4","turns":[
+   {"say":"在这场后面加一场戏：摩托车上，我把燕子记号的事只告诉他一半",
+    "expect":{"outcome":"patch","ops_count":{"add_node":1},"touched_within":["n4","n6"],"new_block":0,"routes":12}}]},
+
+ {"id":"E2","cat":"E","selected":"n11","turns":[
+   {"say":"给告诉过陆星野的玩家在这里加一句：我想起他说的“别一个人扛”",
+    "on_patch":"apply",
+    "expect":{"outcome":"patch","touched_eq":["n11"],"when_uses_flag":"told_lu",
+              "after_apply":{"version":2,"warn":0,"block":0}}}]},
+
+ {"id":"F1","cat":"F","selected":"n11","turns":[
+   {"say":"他这里的反应不对，改一下",
+    "expect":{"outcome":"discuss","no_tools":["propose_patch"]},
+    "judge":{"on":"reply","criterion":"回复在向编剧提问，问的是指哪个角色或想改成什么样，没有声称已经修改"}}]}
+]

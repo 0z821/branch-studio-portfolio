@@ -1,0 +1,2 @@
+{ "id": "otome", "name": "乙女向", "rules": "rules.md", "limits": "limits.json", "checks": "checks.mjs",
+  "endingTypes": ["HE", "BE", "OE"], "storyboardRequirements": "画面为女主第一人称视角，女主本人不入镜，只可出现她的手。只为给出的正文生成分镜，不补充正文里没有的情节。" }
