@@ -20,9 +20,9 @@
 
 ## 技术演示 · 1 分 45 秒
 
-https://github.com/user-attachments/assets/36a9afd6-9e39-40c8-9f51-f52f3f2f19b7
+[![点击播放：心动由你技术演示](docs/images/demo-cover.jpg)](docs/demo/branch-studio-technical-demo.mp4)
 
-从上传原作开始，展示如何确定分支、按来路状态显示台词，并通过路线回放定位修改影响。片尾简要展示视频制作界面。 [直接打开 MP4（约 3 MB）](docs/demo/branch-studio-technical-demo.mp4)
+**▶ 点击封面播放**（1 分 45 秒 · 约 3 MB）。从上传原作开始，展示如何确定分支、按来路状态显示台词，并通过路线回放定位修改影响。片尾简要展示视频制作界面。
 
 ---
 
