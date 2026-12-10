@@ -2,19 +2,22 @@
 
 面向编剧的乙女向互动影游创作工作台。把短剧改成可试玩的分支故事，让编剧逐条核对选择、角色知情和台词的变化。
 
-## 技术演示 · 1 分 45 秒
+<details>
+<summary><strong>▶ 观看技术演示（1 分 45 秒）</strong></summary>
 
-[![技术演示封面，展示两处联动修改的变更单](docs/demo/branch-studio-technical-demo.jpg)](docs/demo/branch-studio-technical-demo.mp4)
+https://github.com/user-attachments/assets/36a9afd6-9e39-40c8-9f51-f52f3f2f19b7
 
-[观看技术演示（MP4，约 3 MB）](docs/demo/branch-studio-technical-demo.mp4)。从上传原作开始，展示如何确定分支、按来路状态显示台词，以及修改后如何通过路线回放定位上下游影响。片尾简要展示按路线选取分镜正文的制作界面。
+从上传原作开始，展示如何确定分支、按来路状态显示台词，并通过路线回放定位修改影响。片尾简要展示视频制作界面。 [直接打开 MP4（约 3 MB）](docs/demo/branch-studio-technical-demo.mp4)
 
-![《落槌之前》的剧情图和编辑区](docs/images/otome-workbench.png)
+</details>
 
 ## 一句意见，改两场戏
 
 在《落槌之前》的预展夜，顾衍本来承认画是假的。编剧提出「先别承认，只说今晚别再碰它」。第二天办公室里，走过这条路线的玩家就不能再说「你昨晚亲口说它是假的」。
 
 导演助手把两场戏的拟改放到同一张变更单。程序比较各条路线的可见台词，标出 4 条受影响路线，另外 8 条路线保持原样。编剧确认后生成 V2，可以从修改处进入办公室验证。
+
+![《落槌之前》的剧情图和编辑区](docs/images/otome-workbench.png)
 
 ### 本地试玩
 
