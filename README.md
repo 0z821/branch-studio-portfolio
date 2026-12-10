@@ -6,7 +6,7 @@
 
 [![技术演示封面，展示两处联动修改的变更单](docs/demo/branch-studio-technical-demo.jpg)](docs/demo/branch-studio-technical-demo.mp4)
 
-[观看技术演示（MP4）](docs/demo/branch-studio-technical-demo.mp4)。从上传原作开始，展示如何确定分支、按来路状态显示台词，以及修改后如何通过路线回放定位上下游影响。片尾简要展示按路线选取分镜正文的制作界面。
+[观看技术演示（MP4，约 3 MB）](docs/demo/branch-studio-technical-demo.mp4)。从上传原作开始，展示如何确定分支、按来路状态显示台词，以及修改后如何通过路线回放定位上下游影响。片尾简要展示按路线选取分镜正文的制作界面。
 
 ![《落槌之前》的剧情图和编辑区](docs/images/otome-workbench.png)
 
