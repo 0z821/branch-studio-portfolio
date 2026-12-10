@@ -2,14 +2,11 @@
 
 面向编剧的乙女向互动影游创作工作台。把短剧改成可试玩的分支故事，让编剧逐条核对选择、角色知情和台词的变化。
 
-<details>
-<summary><strong>▶ 观看技术演示（1 分 45 秒）</strong></summary>
+## 技术演示 · 1 分 45 秒
 
 https://github.com/user-attachments/assets/36a9afd6-9e39-40c8-9f51-f52f3f2f19b7
 
 从上传原作开始，展示如何确定分支、按来路状态显示台词，并通过路线回放定位修改影响。片尾简要展示视频制作界面。 [直接打开 MP4（约 3 MB）](docs/demo/branch-studio-technical-demo.mp4)
-
-</details>
 
 ## 一句意见，改两场戏
 
