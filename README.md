@@ -2,6 +2,12 @@
 
 面向编剧的乙女向互动影游创作工作台。把短剧改成可试玩的分支故事，让编剧逐条核对选择、角色知情和台词的变化。
 
+## 技术演示 · 1 分 45 秒
+
+[![技术演示封面，展示两处联动修改的变更单](docs/demo/branch-studio-technical-demo.jpg)](docs/demo/branch-studio-technical-demo.mp4)
+
+[观看技术演示（MP4）](docs/demo/branch-studio-technical-demo.mp4)。从上传原作开始，展示如何确定分支、按来路状态显示台词，以及修改后如何通过路线回放定位上下游影响。片尾简要展示按路线选取分镜正文的制作界面。
+
 ![《落槌之前》的剧情图和编辑区](docs/images/otome-workbench.png)
 
 ## 一句意见，改两场戏
