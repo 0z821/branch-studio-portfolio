@@ -1,74 +1,388 @@
+/* 工作页共用的阅读宽度和标题 */
 .otome .o-pipeline-progress {
   margin: 0;
   padding: 8px 22px;
+  color: var(--o-rose);
   background: var(--o-rose-wash);
 }
+.otome .o-reading,
 .otome .o-plan-page {
-  overflow: auto;
+  --gutter: clamp(14px, 1.75vw, 26px);
+  --sheet: linear-gradient(115deg, #202d50dd, #101831db);
   flex: 1;
   min-height: 0;
-  padding: 20px clamp(14px, 4vw, 60px);
+  padding: var(--gutter) max(3vw, (100% - 1400px) / 2);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.75;
+  color-scheme: dark;
 }
-.otome .o-plan-page .o-card {
-  padding: 14px;
-  margin-bottom: 12px;
-  overflow-x: auto;
+.otome .o-stage-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--o-text-2);
 }
-.otome .o-plan-page table {
-  width: 100%;
-  border-collapse: collapse;
+.otome .o-stage-heading h2,
+.otome .o-plan-start h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 24px;
 }
-.otome .o-plan-page th,
-.otome .o-plan-page td {
-  padding: 6px;
-  text-align: left;
-  vertical-align: top;
+.otome .o-stage-heading h2 svg, .otome .o-plan-start h2 svg {
+  color: var(--o-rose);
+  stroke-width: 1.45;
+}
+.otome .o-stage-heading .o-tools { margin: 0; min-width: 0; color: var(--o-text-2); }
+.otome .o-stage-heading select { margin: 0; height: 36px; min-width: 0; }
+.otome .o-reading > section,
+.otome .o-plan-page .o-card,
+.otome .o-baseline {
+  min-width: 0;
+  background: var(--sheet);
+  border: 1px solid var(--o-line);
+  border-radius: var(--o-r-lg);
+  box-shadow: 0 10px 34px #060c221c, inset 0 1px #eef1ff08;
+}
+.otome .o-invalid { border-inline-start: 3px solid var(--o-block); padding-inline-start: 8px; }
+.otome :is(.o-reading, .o-plan-page, .o-upload) [role="alert"] { color: var(--o-warn); }
+
+/* 剧本准备 */
+.otome .o-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px var(--gutter);
+}
+.otome .o-reading > header { grid-column: 1 / -1; }
+.otome .o-reading .o-manuscript, .otome .o-reading .o-evidence {
+  padding: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.otome .o-manuscript > header {
+  background: linear-gradient(100deg, #141d39, #141d391f), url(/otome/harbor.webp) center 58% / cover;
+  padding: 18px var(--gutter);
+  border-bottom: 1px solid #ffdcab54;
+}
+.otome .o-manuscript > .o-gallery {
+  background-image: linear-gradient(100deg, #101831f0, #141d3910), url(/otome/gallery.webp);
+}
+.otome .o-manuscript h3 { font-size: 23px; text-shadow: 0 2px 8px #101831; }
+.otome .o-manuscript header span { color: var(--o-rose); font-size: 12px; letter-spacing: .07em; }
+.otome .o-manuscript article { padding: 14px var(--gutter) 24px 10px; }
+.otome .o-manuscript .o-line {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  padding: 4px 0;
+  color: var(--o-text-2);
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+.otome .o-manuscript .o-line small {
+  margin: 0 12px 0 0;
+  text-align: right;
+  font: 12px/27px Georgia, serif;
+  user-select: none;
+}
+.otome .o-manuscript .o-line.o-episode { margin-top: 14px; font: 600 18px/27px var(--o-serif); color: var(--o-rose); grid-template-columns: 42px minmax(0, 1fr); }
+.otome .o-manuscript .o-line.o-episode:first-child { margin-top: 0; }
+.otome .o-manuscript .o-line.o-location { color: var(--o-lilac); }
+.otome .o-manuscript .o-line.o-highlight { color: var(--o-text); background: var(--o-rose-wash); box-shadow: inset 2px 0 var(--o-rose); }
+
+.otome .o-reading .o-evidence { padding: 0 var(--gutter) var(--gutter); }
+.otome .o-evidence > header { margin: 17px 0 8px; }
+.otome .o-evidence h2 { margin: 0; font-size: 21px; }
+.otome .o-evidence header button { margin-left: auto; }
+.otome .o-cast { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--o-text-3); }
+.otome .o-cast strong { margin-left: 6px; color: var(--o-text); font-weight: 500; }
+.otome .o-evidence > p { color: var(--o-text-2); margin-top: 8px; }
+.otome .o-evidence .o-review-prompt { text-align: center; font-size: 13px; color: var(--o-text-3); padding: 40px 10%; border-top: 1px solid var(--o-line-soft); }
+.otome .o-evidence nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--o-panel);
+  border-radius: 9px;
+}
+.otome .o-evidence nav button { border: none; color: var(--o-text-2); background: none; padding: 10px 2px; gap: 5px; }
+.otome .o-evidence nav button small { font-size: 12px; font-variant-numeric: tabular-nums; }
+.otome .o-evidence nav button:hover { color: var(--o-rose); }
+.otome .o-evidence nav button[aria-pressed="true"] { background: var(--o-rose-wash); color: var(--o-rose); box-shadow: inset 0 -2px var(--o-rose); }
+.otome .o-evidence nav button[aria-pressed="true"] small { color: inherit; }
+.otome .o-evidence .o-evidence-row {
+  display: block;
+  padding: 12px 6px;
   border-bottom: 1px solid var(--o-line-soft);
+  cursor: pointer;
+  scroll-margin-top: 48px;
 }
-.otome .o-plan-page textarea {
-  width: 100%;
-  min-height: 3em;
+.otome .o-evidence-row:is(:hover, :focus-within) { background: #b3c6ff0e; }
+.otome .o-evidence-row .o-source-link {
+  border: none;
+  padding: 0;
+  min-height: 26px;
+  color: var(--o-lilac);
+  background: transparent;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
-.otome .o-plan-page h3 {
-  margin-top: 24px;
-}
-.otome .o-plan-page section > div {
-  margin: 8px 0;
-}
+.otome .o-source-link b { color: var(--o-rose); font: 600 15px var(--o-serif); margin-right: 5px; }
+.otome .o-source-link:hover { text-decoration: underline; }
 .otome .o-evidence-row label {
   display: grid;
   grid-template-columns: 6em minmax(0, 1fr);
   align-items: baseline;
   gap: 8px;
-  margin-block: 5px;
+  margin: 5px 0;
+  color: var(--o-text-3);
+  font-size: 13px;
 }
-.otome .o-evidence-row label > span {
+.otome .o-evidence-row label > :is(span, input) { color: var(--o-text); margin: 0; font-size: 14px; }
+.otome .o-evidence-row small { font-size: 12px; margin-right: 12px; }
+.otome .o-evidence-row button.ghost { color: var(--o-block); }
+.otome .o-evidence > .o-btn { margin-top: 14px; }
+.otome .o-upload.o-form-dialog { background: var(--o-panel); box-shadow: 0 0 0 100vmax #030717a8, var(--o-shadow); }
+.otome .o-upload form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+.otome .o-upload form > :not(.o-cast-field) { grid-column: 1 / -1; }
+.otome .o-upload h2 { font-size: 20px; margin-bottom: 14px; }
+.otome .o-upload label { min-width: 0; }
+.otome .o-upload label :is(input, textarea) { margin: 0; line-height: 1.65; }
+.otome .o-upload input::file-selector-button { border: 0; padding: 5px 12px; background: var(--o-rose-wash); border-radius: 6px; color: var(--o-rose); cursor: pointer; }
+
+/* 改编方案 */
+.otome .o-plan-page {
+  overflow: auto;
+  scroll-padding-block: 12px 88px;
+}
+.otome .o-plan-start { display: grid; justify-items: center; align-content: center; gap: 16px; text-align: center; }
+.otome .o-plan-page .o-stage-heading { padding-bottom: 12px; border-bottom: 1px solid var(--o-line); }
+.otome .o-plan-page > h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 12px;
+  font: 600 20px var(--o-serif);
+  letter-spacing: .04em;
+}
+.otome .o-plan-page > h3::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--o-rose);
+  transform: rotate(45deg);
+  box-shadow: inset 0 0 0 2px var(--o-panel), 0 0 12px var(--o-rose-wash);
+  background: var(--o-rose);
+}
+.otome .o-plan-page > h3::after { content: ""; height: 1px; flex: 1; background: linear-gradient(to right, #ffdcab57, transparent); }
+.otome .o-plan-page h4 { display: flex; align-items: center; gap: 9px; margin: 0; font: 600 17px var(--o-serif); }
+.otome .o-plan-page > h4 { margin: 20px 0 12px; color: var(--o-rose); }
+.otome .o-plan-page small { font: 12px/1.6 sans-serif; }
+.otome .o-plan-page .o-card, .otome .o-baseline section { padding: 18px var(--gutter); }
+.otome .o-plan-page textarea {
+  display: block;
+  min-height: 3em;
+  field-sizing: content;
+  line-height: 1.65;
+}
+.otome .o-plan-page input[type=checkbox] { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--o-rose); }
+.otome .o-baseline input:disabled:checked {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  clip-path: polygon(5% 54%, 38% 81%, 95% 17%, 38% 64%);
+  background: var(--o-rose);
+}
+.otome .o-baseline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.otome .o-baseline section { min-width: 0; }
+.otome .o-baseline section + section { border-left: 1px solid var(--o-line); background: #bdb7ff08; }
+.otome .o-sample-plan section + section {
+  background: linear-gradient(90deg, #172243 8%, #172243e8 44%, #121d3955 78%), url(/otome/swallow.webp) center 30% / cover;
+  border-radius: 0 var(--o-r-lg) var(--o-r-lg) 0;
+  text-shadow: 0 1px 5px #070d24;
+}
+.otome .o-baseline h4 { margin-bottom: 12px; color: var(--o-rose); }
+.otome .o-baseline section + section h4 { color: var(--o-lilac); }
+.otome .o-baseline section > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 4px 0;
   color: var(--o-text-2);
 }
-.otome .o-invalid {
-  border-inline-start: 3px solid var(--o-block, #b44b49);
-  padding-inline-start: 8px;
-}
-.otome .o-production-text {
-  white-space: pre-wrap;
-  font: inherit;
+.otome .o-baseline section .o-input, .otome .o-baseline section small { grid-column: 2; }
+.otome .o-baseline section input.o-input, .otome .o-baseline section small { grid-row: 2; }
+.otome .o-baseline input.o-input:has(+ small) { padding-right: 6em; }
+.otome .o-baseline section small { align-self: center; justify-self: end; margin-right: 10px; pointer-events: none; }
+.otome .o-baseline section > .o-invalid { padding-left: 9px; }
+.otome .o-plan-actions {
+  position: sticky;
+  bottom: calc(0px - var(--gutter));
+  justify-content: end;
+  margin-top: 18px;
+  padding: 14px;
+  background: #111934ed;
+  border-block: 1px solid var(--o-line);
+  backdrop-filter: blur(14px);
 }
 
-.otome .o-film-page {
-  background: #101012;
-  color: #f3eff2;
+.otome .o-choices { margin-bottom: 16px; }
+.otome .o-choices header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; margin-bottom: 12px; }
+.otome .o-choices header p { font-size: 13px; color: var(--o-text-2); }
+.otome .o-plan-page i { color: var(--o-rose); font: italic 18px Georgia, serif; }
+.otome .o-choices table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.otome .o-choices th, .otome .o-choices td { vertical-align: top; padding: 10px 12px; }
+.otome .o-choices th { font-weight: 500; color: var(--o-lilac); background: #080e263d; font-size: 13px; }
+.otome .o-choices th:last-child { width: 24%; }
+.otome .o-choices td { border-top: 1px solid var(--o-line-soft); color: var(--o-text-2); }
+.otome .o-choices td:first-child { color: var(--o-text); font-weight: 500; }
+.otome .o-choices td[colspan] { padding-top: 0; border: none; }
+.otome .o-choices td[colspan]:has(.o-input) { position: relative; }
+.otome .o-choices td[colspan] small:has(+ .o-input) { position: absolute; right: 20px; bottom: 18px; pointer-events: none; }
+.otome .o-choices td[colspan] small + .o-input { padding-right: 6em; }
+.otome .o-choices strong { display: block; color: var(--o-rose); font-weight: 500; font-size: 13px; }
+.otome .o-choices select { margin-bottom: 6px; }
+.otome .o-choices > .o-input { margin-bottom: 12px; }
+.otome .o-breakdown > div {
+  display: grid;
+  grid-template-columns: minmax(220px, 26%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  color: var(--o-text-2);
 }
-.otome .o-film-page select {
-  color-scheme: dark;
+.otome .o-breakdown > div + div { border-top: 1px solid var(--o-line-soft); }
+.otome .o-breakdown strong { display: flex; gap: 12px; color: var(--o-text); font-weight: 500; }
+.otome .o-breakdown .o-tools, .otome .o-breakdown input.o-input { grid-column: 2; }
+.otome .o-breakdown label { display: flex; align-items: center; gap: 6px; margin: 0 12px 0 0; font-size: 13px; color: var(--o-text-2); }
+.otome .o-breakdown select { margin: 0; }
+.otome .o-sketch { overflow: auto; background: radial-gradient(ellipse, #24325399, #0f1731b3); }
+.otome .o-sketch svg { display: block; margin: auto; max-width: 100%; }
+.otome .o-sketch [data-kind="choice"] rect { stroke: var(--o-lilac); }
+.otome .o-sketch [data-kind="ending"] rect { stroke: var(--o-rose); fill: #3d3441; }
+
+/* 视频制作 */
+.otome .o-film-page p.o-tag, .otome .o-film-routes button.o-btn {
+  height: auto;
+  white-space: normal;
+  line-height: 1.6;
+  padding-block: 6px;
 }
+.otome .o-film-routes, .otome .o-film-current { margin-top: 12px; color: var(--o-text-3); font-size: 13px; }
+.otome .o-film-routes button[aria-pressed="true"] { color: var(--o-rose); background: var(--o-rose-wash); border-color: var(--o-rose); }
+.otome .o-film-current strong { margin-left: 8px; color: var(--o-text); font-weight: 500; }
 .otome .o-film-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: var(--gutter);
+  margin-block: 14px;
 }
-.otome .o-film-panels > section {
-  min-height: 300px;
-}
-.otome .o-film-page .o-tools {
+.otome .o-film-page .film-heading {
+  background: none;
+  border: 0;
+  padding: 0 0 14px;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 6px;
+}
+.otome .o-film-page .film-heading h3 { font: 600 18px var(--o-serif); }
+.otome .o-film-page .film-heading span { color: var(--o-text-3); font-size: 12px; }
+.otome .o-film-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 14px;
+}
+.otome .o-film-board .film-heading { padding: 0; justify-content: start; gap: 4px 12px; }
+.otome .o-film-board .film-screen:not(:fullscreen) { display: contents; }
+.otome .o-film-board .film-screen:not(:fullscreen) .film-screen-tools { position: static; align-items: center; }
+.otome .o-film-board .film-screen:not(:fullscreen) :is(video, .production-empty) {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 7px;
+}
+.otome .o-film-page .film-screen-tools button { background: #0d152ed9; border-color: #c3d1ef6b; color: var(--o-text); }
+.otome .o-film-page .film-versions { grid-column: 1 / -1; padding: 0; gap: 10px; }
+.otome .o-film-page .film-versions button {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  background: none;
+  color: var(--o-text-3);
+  padding: 0;
+}
+.otome .o-film-page .film-versions button[aria-pressed="true"] { color: var(--o-rose); }
+.otome .o-film-page .film-versions img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.otome .o-film-page .film-versions i { margin-right: 6px; font-family: Georgia, serif; }
+.otome .o-film-page .film-versions button[aria-pressed="true"] img { outline: 2px solid var(--o-rose); }
+.otome .o-film-page .film-versions button:not(:hover, [aria-pressed="true"]) img { opacity: .72; }
+.otome .o-shot-script { display: flex; flex-direction: column; gap: 14px; }
+.otome .o-shot-script .film-heading { padding: 0; }
+.otome .o-production-text { white-space: pre-wrap; font: inherit; line-height: 1.95; margin: 0; color: var(--o-text-2); }
+.otome .o-shot-script .o-production-text { flex: 1; min-height: 100px; max-height: 40dvh; overflow: auto; }
+.otome .o-shot-script label { color: var(--o-lilac); margin: 0; font-size: 14px; }
+.otome .o-shot-script textarea { min-height: 92px; }
+.otome .o-shot-result { margin-top: 14px; }
+.otome .o-shot-result h4 { color: var(--o-rose); margin-bottom: 8px; }
+
+@media (max-width: 860px) {
+  .otome .o-choices :is(table, tbody, tr) { display: block; }
+  .otome .o-choices thead { display: none; }
+  .otome .o-choices tr:not(:has(td[colspan])) { border-top: 1px solid var(--o-line); padding: 8px 0; }
+  .otome .o-choices td { display: block; border: none; padding: 4px 0; }
+  .otome .o-choices td[data-label] {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+  }
+  .otome .o-choices td[data-label]::before { content: attr(data-label); color: var(--o-lilac); font-size: 13px; }
+  .otome .o-film-panels { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 740px) {
+  .otome .o-reading { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, .72fr) minmax(0, 1fr); gap: 10px; padding-block: 10px; }
+  .otome .o-reading .o-stage-heading h2 { display: none; }
+  .otome .o-reading .o-stage-heading .o-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
+  .otome .o-reading .o-stage-heading :is(button, select) { padding-inline: 8px; height: 36px; font-size: 12px; }
+  .otome .o-manuscript > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 10px; }
+  .otome .o-manuscript h3 { font-size: 19px; }
+  .otome .o-manuscript article { padding: 8px 12px 12px 0; }
+  .otome .o-evidence > header { margin-block: 10px 4px; }
+  .otome .o-evidence h2 { font-size: 17px; }
+  .otome .o-cast { font-size: 12px; gap: 4px 12px; }
+  .otome .o-evidence nav { margin-top: 10px; }
+  .otome .o-evidence nav button { font-size: 13px; }
+  .otome .o-plan-page .o-stage-heading h2 { font-size: 21px; }
+  .otome .o-plan-page > h3 { margin-top: 18px; font-size: 18px; }
+  .otome .o-baseline, .otome .o-breakdown > div { grid-template-columns: minmax(0, 1fr); }
+  .otome .o-breakdown .o-tools, .otome .o-breakdown input.o-input { grid-column: 1; }
+  .otome .o-baseline section + section { border-left: 0; border-top: 1px solid var(--o-line); }
+  .otome .o-sample-plan section + section { border-radius: 0 0 var(--o-r-lg) var(--o-r-lg); }
+  .otome .o-sketch text { font-size: 19px; }
+  .otome .o-film-page .o-stage-heading select { max-width: 46vw; }
+  .otome .o-film-page .film-versions { gap: 6px; }
+  .otome .o-film-page .film-versions button { min-width: 0; font-size: 11px; }
+  .otome .o-film-page .film-versions i { display: none; }
+  .otome .o-film-page .o-tools button, .otome .o-plan-actions .o-btn { padding-inline: 10px; }
+}
+@media (max-height: 540px) {
+  .otome .o-evidence nav, .otome .o-plan-actions { position: static; }
 }

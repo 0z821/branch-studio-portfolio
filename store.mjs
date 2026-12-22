@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   applyPatch,
   summarizePatch,
@@ -173,6 +173,18 @@ export function loadProject(id) {
     acks: read(id, "acks.json"),
     pendingPatch: pendingPatch(id),
   };
+}
+export function draftTag(value) {
+  return '"' + createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex") + '"';
+}
+// 探索草稿独立于版本、导演对话、设定与待确认单。旧项目首次探索时才建文件。
+export function readExploration(id) {
+  return fs.existsSync(location(id, "exploration.json"))
+    ? read(id, "exploration.json")
+    : { rounds: [], favorites: [], drafts: {}, preferences: "" };
+}
+export function saveExploration(id, state) {
+  write(id, "exploration.json", state);
 }
 export function sourceLines(id) {
   const lines = fs
@@ -449,6 +461,10 @@ export function commitPatch(id, key, { ackConflicts = [] } = {}) {
   if (patch.base_version !== current) {
     setPatchStatus(id, key, "expired");
     throw new CommitError("expired", current);
+  }
+  if (patch.source === "exploration" && patch.factsTag !== draftTag(read(id, "facts.json"))) {
+    setPatchStatus(id, key, "expired");
+    throw new CommitError("facts_changed");
   }
   if (!validIssues(patch.preview?.issues)) throw new CommitError("blocked");
   const old = loadGraph(id, current),

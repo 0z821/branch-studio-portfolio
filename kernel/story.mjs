@@ -559,6 +559,16 @@ export function applyPatch(original, patch) {
         x: parents.reduce((sum, p) => sum + p.position.x, 0) / parents.length,
         y: Math.max(...parents.map((p) => p.position.y)) + 220,
       };
+    if (patch.source === "exploration")
+      while (
+        g.nodes.some(
+          (other) =>
+            other !== n &&
+            Math.abs(other.position.x - n.position.x) < 280 &&
+            Math.abs(other.position.y - n.position.y) < 180,
+        )
+      )
+        n.position.x += 320;
   }
   assertUntouched(original, g, touched);
   return { graph: g, idMap: { ...idMap }, touched };

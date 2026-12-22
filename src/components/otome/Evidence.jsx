@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { BookOpen, FilePlus2, ScanLine } from "lucide-react";
 import { useDraft } from "./useDraft.jsx";
 const tables = {
   events: "事件",
@@ -19,7 +20,11 @@ export function Upload({ initial, onCreate, onClose }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
-    <dialog open className="o-form-dialog" aria-label="从原作开始一个新项目">
+    <dialog
+      open
+      className="o-form-dialog o-upload"
+      aria-label="从原作开始一个新项目"
+    >
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -80,7 +85,12 @@ export function Upload({ initial, onCreate, onClose }) {
           loveInterests: "可攻略角色",
           keep: "必须保留的事实",
         }).map(([k, label]) => (
-          <label key={k}>
+          <label
+            key={k}
+            className={
+              k === "heroine" || k === "loveInterests" ? "o-cast-field" : ""
+            }
+          >
             {label}
             {k === "source" || k === "keep" ? (
               <textarea
@@ -180,9 +190,12 @@ export default function Evidence({
   }
   return (
     <main className="o-reading">
-      <section>
+      <header className="o-stage-heading">
+        <h2 className="o-title">
+          <BookOpen aria-hidden="true" />
+          剧本准备
+        </h2>
         <div className="o-tools">
-          <h2 className="o-title">剧本准备</h2>
           <select
             aria-label="任务选择"
             value="otome"
@@ -193,11 +206,21 @@ export default function Evidence({
             <option value="interactive">已有互动剧本</option>
             <option value="otome">短剧改编互动影游</option>
           </select>
-          <button className="o-btn" disabled={!!pipeline} onClick={onUpload}>
+          <button
+            className="o-btn primary"
+            disabled={!!pipeline}
+            onClick={onUpload}
+          >
+            <FilePlus2 size={15} aria-hidden="true" />
             从原作开始一个新项目
           </button>
         </div>
-        <h3>{server.meta.title} · 原文</h3>
+      </header>
+      <section className="o-manuscript">
+        <header className={projectId === "otome-demo" ? "o-gallery" : ""}>
+          <h3 className="o-title">{server.meta.title}</h3>
+          <span>原文 · {server.source.length} 行</span>
+        </header>
         <article aria-label="原作正文">
           {server.source.map((txt, i) => (
             <p
@@ -205,6 +228,11 @@ export default function Evidence({
               id={"o-source-" + (i + 1)}
               className={
                 "o-line " +
+                (/^第.+?集/.test(txt)
+                  ? "o-episode "
+                  : /^【/.test(txt)
+                    ? "o-location "
+                    : "") +
                 (i + 1 >= range[0] && i + 1 <= range[1] ? "o-highlight" : "")
               }
             >
@@ -214,85 +242,111 @@ export default function Evidence({
           ))}
         </article>
       </section>
-      <section>
-        <h2 className="o-title">
-          原作梳理 {locked && <span className="o-tag ok">已确认</span>}
-        </h2>
-        <p>
-          视角女主 · {server.meta.heroine}　可攻略角色 ·{" "}
-          {server.meta.loveInterests.join("、")}
-        </p>
+      <section className="o-evidence">
+        <header className="o-tools">
+          <h2 className="o-title">原作梳理</h2>
+          {locked && <span className="o-tag ok">已确认</span>}
+          {!locked && (
+            <button
+              className={"o-btn" + (evidence ? "" : " primary")}
+              disabled={!!pipeline}
+              onClick={() => generateStage("evidence")}
+            >
+              {attempted || evidence ? "重新梳理" : "梳理原作"}
+            </button>
+          )}
+        </header>
+        <div className="o-cast">
+          <p>
+            视角女主 <strong>{server.meta.heroine}</strong>
+          </p>
+          <p>
+            可攻略角色 <strong>{server.meta.loveInterests.join("、")}</strong>
+          </p>
+        </div>
         {server.meta.keep?.length > 0 && (
           <p>必须保留 · {server.meta.keep.join("；")}</p>
         )}
-        {!locked && (
-          <button
-            className="o-btn"
-            disabled={!!pipeline}
-            onClick={() => generateStage("evidence")}
-          >
-            {attempted || evidence ? "重新梳理" : "梳理原作"}
-          </button>
+        {!evidence && (
+          <p className="o-review-prompt">
+            梳理后可对照原文，核对事件、因果、角色知情范围和人物关系。
+          </p>
         )}
         {evidence && (
           <>
-            <nav className="o-tools">
+            <nav aria-label="梳理分类">
               {Object.entries(tables).map(([id, label]) => (
                 <button
-                  className={"o-btn " + (tab === id ? "primary" : "")}
+                  aria-pressed={tab === id}
                   key={id}
                   onClick={() => setTab(id)}
                 >
                   {label}
+                  <small aria-hidden="true">{evidence[id].length}</small>
                 </button>
               ))}
             </nav>
+            {!evidence[tab].length && (
+              <p className="o-review-prompt">暂无{tables[tab]}记录</p>
+            )}
             {evidence[tab].map((row, i) => (
               <article
                 className={"o-evidence-row" + (row.invalid ? " o-invalid" : "")}
                 key={row.id ?? i}
                 onClick={() => locate(row)}
               >
-                <button className="o-btn ghost sm" onClick={() => locate(row)}>
-                  {row.id || row.name} ·{" "}
+                <button className="o-source-link">
+                  <b>{row.id || row.name}</b>
+                  <ScanLine size={14} aria-hidden="true" />
                   {row.lines?.join("–") ||
                     (tab === "causes" ? row.from : "原文未说明")}
                 </button>
-                {Object.entries(columns[tab]).map(([key, label]) => (
-                  <label key={key}>
-                    {label}
-                    {locked ? (
-                      <span>
-                        {Array.isArray(row[key])
-                          ? row[key].join("–")
-                          : row[key]}
-                      </span>
-                    ) : (
-                      <input
-                        key={String(row[key])}
-                        aria-label={label}
-                        className="o-input"
-                        defaultValue={
-                          Array.isArray(row[key])
-                            ? row[key].join("–")
-                            : (row[key] ?? "")
-                        }
-                        disabled={!!pipeline}
-                        onBlur={(e) => {
-                          if (e.target.value !== e.target.defaultValue)
-                            edit(i, key, e.target.value);
-                        }}
-                      />
-                    )}
-                  </label>
-                ))}
+                {locked && tab === "events" ? (
+                  <p>
+                    {row.episode && <small>第 {row.episode} 集</small>}
+                    {row.text}
+                  </p>
+                ) : (
+                  Object.entries(columns[tab])
+                    .filter(
+                      ([key]) =>
+                        !locked ||
+                        (key !== "lines" &&
+                          (key !== "name" || row.id) &&
+                          row[key] != null),
+                    )
+                    .map(([key, label]) => (
+                      <label key={key}>
+                        {label}
+                        {locked ? (
+                          <span>{row[key]}</span>
+                        ) : (
+                          <input
+                            key={String(row[key])}
+                            aria-label={label}
+                            className="o-input"
+                            defaultValue={
+                              Array.isArray(row[key])
+                                ? row[key].join("–")
+                                : (row[key] ?? "")
+                            }
+                            disabled={!!pipeline}
+                            onBlur={(e) => {
+                              if (e.target.value !== e.target.defaultValue)
+                                edit(i, key, e.target.value);
+                            }}
+                          />
+                        )}
+                      </label>
+                    ))
+                )}
                 {row.invalid && (
                   <p role="alert">这一行找不到原文依据，请改写或删除</p>
                 )}
                 {row.edited && <small>已人工修改</small>}
                 {!locked && (
                   <button
-                    className="o-btn sm"
+                    className="o-btn ghost sm"
                     disabled={!!pipeline}
                     onClick={() =>
                       save((d) => d[tab].splice(i, 1)).catch(() => {})

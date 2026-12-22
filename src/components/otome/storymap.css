@@ -1,0 +1,264 @@
+.otome .o-flow.o-canvas {
+  container-type: inline-size;
+  flex: 1;
+  overflow: hidden;
+  background:
+    linear-gradient(#0a10263d, #0b132963 65%, #0b12299c),
+    url("/otome/harbor.webp") center / cover no-repeat, var(--o-bg);
+}
+.otome .o-canvas .react-flow { padding: 0; background: transparent; }
+
+.otome .o-canvas .o-node {
+  --rim: #becdf2;
+  position: relative;
+  width: 268px;
+  height: 142px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--rim) 72%, transparent);
+  border-radius: 12px;
+  background: #162440;
+  box-shadow: 0 7px 21px #02051a7d;
+  transition: box-shadow .18s, border-color .18s;
+}
+.otome .o-canvas .o-node.start {
+  width: 324px;
+  height: 166px;
+  margin-inline: -28px;
+}
+.otome .o-canvas .o-node[data-kind="choice"],
+.otome .o-canvas .o-node[data-kind="branch"] { --rim: #dec1ff; }
+.otome .o-canvas .o-node[data-kind="merge"] { --rim: #99e2e5; }
+.otome .o-canvas .o-node.ending { --rim: var(--c, var(--o-rose)); }
+.otome .o-canvas .o-node.changed,
+.otome .o-canvas .o-node.start { --rim: var(--o-rose); }
+.otome .o-canvas .o-node.pending { border-style: dashed; }
+.otome .o-canvas .o-node:hover,
+.otome .o-canvas .o-node.focus,
+.otome .o-canvas .react-flow__node:focus-visible .o-node {
+  --rim: var(--o-rose);
+  border-color: var(--rim);
+  box-shadow: 0 0 0 1px var(--rim), 0 0 25px #ffd6a347, 0 9px 24px #080e29a6;
+}
+.otome .o-canvas .o-node.focus::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid #ffdfb896;
+  border-radius: 17px;
+  pointer-events: none;
+}
+.otome .o-canvas .o-orbit {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffebd0;
+}
+.otome .o-canvas .o-shot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 11px 15px 13px;
+  border-radius: inherit;
+  text-shadow: 0 1px 4px #080e23;
+}
+.otome .o-canvas .o-shot img,
+.otome .o-canvas .o-shot::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.otome .o-canvas .o-shot img { object-fit: cover; object-position: center 35%; }
+.otome .o-canvas .o-shot::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(180deg, #080d2663, transparent 30%, #080d2645 48%, #080d26e3 83%, #090f27);
+}
+.otome .o-canvas .o-shot > :not(img) { position: relative; z-index: 2; }
+.otome .o-canvas .o-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 0 -5px auto;
+}
+.otome .o-canvas .o-shot-mark,
+.otome .o-canvas .o-node-top .o-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  height: 24px;
+  border: 1px solid #e1e4f23b;
+  background: #0a112bcc;
+  color: var(--rim);
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.otome .o-canvas .o-shot-mark b {
+  font: 600 15px/1 Georgia, serif;
+  letter-spacing: .05em;
+  padding-right: 7px;
+  border-right: 1px solid #c6d1ef52;
+}
+.otome .o-canvas .o-node-top .warn { color: var(--o-warn); }
+.otome .o-canvas .o-node-top .lilac { color: var(--o-lilac); }
+.otome .o-canvas .o-node-title,
+.otome .o-canvas .o-node-text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.otome .o-canvas .o-node-title { color: #fffaf3; font: 700 22px/1.4 var(--o-serif); letter-spacing: .05em; }
+.otome .o-canvas .o-node.start .o-node-title { font-size: 26px; }
+.otome .o-canvas .o-node-text { margin-top: 2px; font-size: 15px; line-height: 1.4; color: #e1e7fc; }
+.otome .o-canvas .o-node.compact .o-node-title { font-size: 30px; }
+.otome .o-canvas .o-node.compact .o-node-text { display: none; }
+.otome .o-canvas .o-node.compact .o-shot-mark { font-size: 17px; height: 30px; }
+.otome .o-canvas .o-node .o-corner,
+.otome .o-canvas .o-edge-label .o-corner {
+  position: absolute;
+  right: 10px;
+  top: -13px;
+  z-index: 3;
+  color: #302344;
+  background: var(--o-rose);
+  font-size: 13px;
+  padding: 0 10px;
+}
+
+/* Keep the connector hit area larger than the diamond. */
+.otome .o-canvas .react-flow__handle {
+  z-index: 3;
+  width: 18px !important;
+  height: 18px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.otome .o-canvas .react-flow__handle::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  transform: rotate(45deg);
+  border: 2px solid var(--rim);
+  background: #263254;
+  box-shadow: 0 0 8px #c6ccff80;
+}
+.otome .o-canvas .react-flow__handle:hover::before,
+.otome .o-canvas .o-node.focus .react-flow__handle::before {
+  background: var(--rim);
+  box-shadow: 0 0 0 2px #252847, 0 0 10px var(--rim);
+}
+.otome .o-canvas .react-flow__edge-path {
+  fill: none;
+  stroke: #d2deff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px #a7c3ffb8);
+}
+.otome .o-canvas .react-flow__edge.selected .react-flow__edge-interaction {
+  stroke: transparent !important;
+  stroke-width: 20 !important;
+}
+.otome .o-canvas .react-flow__edge:hover .react-flow__edge-path,
+.otome .o-canvas .react-flow__edge.selected .react-flow__edge-path,
+.otome .o-canvas .react-flow__edge-path.lit {
+  stroke: var(--o-rose) !important;
+  filter: drop-shadow(0 0 4px #f0ba71);
+}
+.otome .o-canvas .o-edge-label {
+  position: absolute;
+  pointer-events: all;
+  display: grid;
+  gap: 2px;
+  max-width: 235px;
+  white-space: nowrap;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 5px 14px;
+  border: 1px solid #abb7e26b;
+  background: linear-gradient(110deg, #202946fa, #151c38fa);
+  border-radius: 9px;
+  color: #fffaf6;
+  font-size: 16px;
+  line-height: 1.3;
+  box-shadow: 0 3px 12px #050d3066;
+}
+.otome .o-canvas .o-edge-label.auto { border-style: dashed; color: var(--o-lilac); }
+.otome .o-canvas .o-edge-label:hover,
+.otome .o-canvas .o-edge-label.selected { border-color: var(--o-rose); color: var(--o-rose); }
+.otome .o-canvas .o-edge-label .o-edge-caption { overflow: hidden; text-overflow: ellipsis; }
+.otome .o-canvas .o-effects {
+  display: flex;
+  overflow: hidden;
+  justify-content: safe center;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.otome .o-canvas .o-edge-label .fx { display: inline-flex; align-items: center; gap: 3px; color: var(--c, var(--o-rose)); }
+.otome .o-canvas .o-edge-label .fx svg:not(.lucide-key-round) { fill: currentColor; }
+
+.otome .o-canvas .react-flow__controls {
+  bottom: 0 !important;
+  left: 0 !important;
+  margin: 16px;
+  padding: 3px;
+  border: 1px solid #c8d5ff40;
+  border-radius: 12px;
+  background: #101934e8;
+  backdrop-filter: blur(10px);
+  align-items: center;
+}
+.otome .o-canvas .react-flow__controls button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent !important;
+  color: var(--o-text-2);
+  fill: currentColor !important;
+}
+.otome .o-canvas .react-flow__controls button:hover { background: #d4d8ff17 !important; color: var(--o-rose); }
+.otome .o-canvas .react-flow__controls .o-view-button {
+  width: auto;
+  padding: 0 9px;
+  gap: 6px;
+  font-size: 13px;
+}
+.otome .o-canvas .react-flow__controls .o-view-button svg { fill: none; max-height: 16px; max-width: 16px; }
+.otome .o-canvas .react-flow__controls .react-flow__controls-interactive { order: 1; }
+.otome .o-canvas .o-zoom { color: var(--o-text-3); width: 50px; text-align: center; font-variant-numeric: tabular-nums; }
+@container (max-width: 880px) {
+  .otome .o-canvas .o-node-text { font-size: 16px; }
+  .otome .o-canvas .o-zoom { display: none; }
+  .otome .o-canvas .o-edge-label { font-size: 17px; }
+  .otome .o-canvas .o-effects { font-size: 14px; }
+}
+@container (max-width: 760px) {
+  .otome .o-canvas .react-flow__controls { margin: 8px; }
+  .otome .o-canvas .react-flow__controls .o-view-button { padding: 0 6px; }
+}
+@container (max-width: 669px) {
+  .otome .o-canvas .react-flow__controls {
+    flex-direction: column;
+    left: auto !important;
+    bottom: auto !important;
+    top: min(40px, calc(50% - 84px));
+    right: 8px;
+    margin: 0;
+  }
+  .otome .o-canvas .react-flow__controls button,
+  .otome .o-canvas .react-flow__controls .o-view-button {
+    width: 32px;
+    height: 32px;
+    font-size: 0;
+    gap: 0;
+  }
+}

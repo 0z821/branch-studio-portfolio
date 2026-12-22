@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { workbenchTrace } from "./scripts/langfuse-workbench.mjs";
 import * as store from "./store.mjs";
@@ -25,9 +24,6 @@ const requireInput = (condition, message = "请求参数无效") => {
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const string = (x) => typeof x === "string" && x.trim().length > 0;
 
-function draftTag(value) {
-  return '"' + createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex") + '"';
-}
 function stats(g) {
   if (!g) return {};
   const count = (kind) => g.nodes.filter((n) => n.data.kind === kind).length;
@@ -178,6 +174,8 @@ export async function handleProjects(
       (method === "POST" && ["pipeline", "confirm"].includes(action)) ||
       (method === "PUT" && ["evidence", "plan"].includes(action));
     const pipeline = preparation ? await import("./agent/pipeline.mjs") : null;
+    const exploration = action === "exploration" && method === "POST"
+      ? await import("./exploration.mjs") : null;
     const p = store.loadProject(id);
     if (pipeline?.pipelineRunning(id))
       throw new RequestError(409, "项目正在生成");
@@ -193,7 +191,7 @@ export async function handleProjects(
           : p;
       return ok({
         ...project,
-        draftTags: { evidence: draftTag(project.evidence), plan: draftTag(project.plan) },
+        draftTags: { evidence: store.draftTag(project.evidence), plan: store.draftTag(project.plan) },
         source: store.sourceLines(id),
         issues: projectIssues(id).filter((i) => !project.acks.includes(i.id)),
         stats: stats(project.graph),
@@ -249,6 +247,25 @@ export async function handleProjects(
           played: played.has(r.key),
         })),
       });
+    }
+    if (action === "exploration" && !sub) {
+      if (method === "GET" && !key) {
+        const { rounds, preferences, favorites } = store.readExploration(id);
+        return ok({ rounds, preferences, favorites });
+      }
+      if (method === "POST" && key) {
+        if (body.model !== undefined) checkModel(body.model);
+        if (key === "propose" && projectRunning(id))
+          throw new RequestError(409, "导演正在改稿，请等当前运行结束再送审");
+        const { explore, ExplorationError } = exploration;
+        try {
+          return ok(await explore(p, key, body));
+        } catch (error) {
+          if (error instanceof ExplorationError)
+            throw new RequestError(error.status, error.message);
+          throw error;
+        }
+      }
     }
     if (action === "threads" && method === "GET" && key && !sub) {
       let threadId;
@@ -453,7 +470,7 @@ export async function handleProjects(
     }
     if (method === "PUT" && ["evidence", "plan"].includes(action)) {
       const current = p[action], expected = req.headers["if-match"];
-      const currentTag = draftTag(current);
+      const currentTag = store.draftTag(current);
       if (expected !== undefined && expected !== currentTag)
         throw new RequestError(409, "其他窗口已更新草稿，已载入最新内容。请重新填写本次修改。", {
           code: "draft_conflict", current, draftTag: currentTag,
@@ -486,7 +503,7 @@ export async function handleProjects(
         if (value.round2) value.round2.confirmed = false;
       }
       store.putDraft(id, action, value);
-      return ok({ [action]: value, draftTag: draftTag(value) });
+      return ok({ [action]: value, draftTag: store.draftTag(value) });
     }
     if (method === "POST" && action === "confirm") {
       requireInput(["evidence", "plan1", "plan2"].includes(body.what));
@@ -519,6 +536,8 @@ export async function handleProjects(
       return ok({ stage: store.confirmStage(id, body.what, value) });
     }
     if (method === "POST" && action === "replay-patch") {
+      if (p.pendingPatch?.source === "exploration")
+        throw new RequestError(409, "请先处理待确认的支线变更单");
       if (id !== "otome-demo" || p.meta.currentVersion !== 1)
         throw new RequestError(
           409,
@@ -537,6 +556,9 @@ export async function handleProjects(
     }
     if (method === "POST" && action === "patches" && /^p-\d+$/.test(key)) {
       const patch = store.getPatch(id, key);
+      if ((patch.source === "exploration" || body.draftId !== undefined) &&
+          (patch.draftId !== body.draftId || p.meta.createdAt !== body.createdAt))
+        throw new store.CommitError("not_pending");
       if (patch.source === "agent" && patch.thread_id)
         throw new RequestError(409, "请在对应对话中确认导演助手的变更单");
       if (sub === "discard") {
@@ -567,6 +589,8 @@ export async function handleProjects(
       return json(res, 400, { error: error.message });
     if (error instanceof RequestError)
       return json(res, error.status, { error: error.message, ...error.extra });
+    if (error instanceof store.CommitError && error.code === "facts_changed")
+      return json(res, 409, { error: "项目设定已变化，请返回支线探索重新生成试玩稿" });
     if (error instanceof store.CommitError)
       return json(res, 409, {
         error:

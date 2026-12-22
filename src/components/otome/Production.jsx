@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Clapperboard, Download, Upload } from "lucide-react";
 import {
   arrivals,
   enumerateRoutes,
@@ -9,6 +10,8 @@ import { buildPrompt, validateOutput } from "../../domain.mjs";
 import { generateStoryboard } from "../../generate-storyboard.mjs";
 import pack from "../../../packs/otome/pack.json";
 import { arrivalLabel } from "./TextPlay.jsx";
+import { filmFrames } from "./art.mjs";
+import { FilmPreview } from "../NodeProduction.jsx";
 import { request } from "./api.mjs";
 
 function resolvedRoute(graph, id, key, options) {
@@ -59,24 +62,77 @@ export default function Production(props) {
   const node = graph.nodes.find((n) => n.id === selected) ?? graph.nodes[0];
   return (
     <article className="o-plan-page o-film-page">
-      <div className="o-tools">
-        <h2 className="o-title">视频制作</h2>
-        <select
-          aria-label="制作节点"
-          value={node.id}
-          onChange={(e) => setSelected(e.target.value)}
-        >
-          {graph.nodes.map((n) => (
-            <option key={n.id} value={n.id}>
-              {n.data.title}
-            </option>
-          ))}
-        </select>
-      </div>
+      <header className="o-stage-heading">
+        <h2 className="o-title">
+          <Clapperboard aria-hidden="true" />
+          视频制作
+        </h2>
+        <label className="o-tools">
+          制作节点
+          <select
+            aria-label="制作节点"
+            value={node.id}
+            onChange={(e) => setSelected(e.target.value)}
+          >
+            {graph.nodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.data.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
       <NodeShots key={node.id} {...props} node={node} />
     </article>
   );
 }
+
+const frameNames = {
+  arrival: "初到鉴定室", inspection: "顾衍鉴画", gloves: "白手套", fog: "雾港",
+  gallery: "拍卖行", heroine: "沈知夏", engraving: "燕子刻痕", expert: "顾衍",
+  whisper: "低语", rider: "后门赴约", harbor: "港城夜色", camera: "相机",
+  archive: "库房夜查", ledger: "登记簿", office: "办公室", report: "鉴定文件",
+  noodles: "面馆", press: "陆星野", recorder: "录音笔", gavel: "拍卖槌",
+  stage: "走上台前", postcard: "明信片", swallow: "掌心燕子", paper: "纸燕",
+  secret: "交换秘密", quill: "羽毛笔", key: "钥匙", orbit: "星仪", rose: "玫瑰",
+};
+
+function FilmBoard({ frames }) {
+  const [clip, setClip] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const name = frames[clip];
+  return (
+    <section className="o-card o-film-board">
+      <div className="film-heading">
+        <h3>分镜视频</h3>
+        <span>配图示意 · 每镜 15 秒</span>
+      </div>
+      <FilmPreview
+        video={`/otome/film/${name}.mp4`}
+        poster={`/otome/${name}.webp`}
+        videoKey={name}
+        failed={failed}
+        onError={() => setFailed(true)}
+      />
+      <div className="film-versions" aria-label="示例画面">
+        {frames.map((frame, i) => (
+          <button
+            key={frame}
+            aria-pressed={i === clip}
+            onClick={() => {
+              setClip(i);
+              setFailed(false);
+            }}
+          >
+            <img src={`/otome/${frame}.webp`} alt="" />
+            <span><i>0{i + 1}</i>{frameNames[frame]}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function NodeShots({
   projectId,
   server,
@@ -94,8 +150,6 @@ function NodeShots({
     [graph, node.id, saved, routes],
   );
   const needsRoute = node.data.segments.some((s) => s.when);
-  const [clip, setClip] = useState(1),
-    [failed, setFailed] = useState(false);
   const [choice, setChoice] = useState(oldRoute?.key || ""),
     [template, setTemplate] = useState(""),
     [savedHash, setSavedHash] = useState(""),
@@ -239,14 +293,18 @@ function NodeShots({
   return (
     <>
       {needsRoute || (saved && !oldRoute) ? (
-        <div role="group" aria-label="制作来路" className="o-tools">
+        <div
+          role="group"
+          aria-label="制作来路"
+          className="o-tools o-film-routes"
+        >
           <span>{current ? "选择来路" : "请先选择来路"}</span>
           {options.map((r) => (
             <button
               key={r.key}
               disabled={busy}
               aria-pressed={r.key === current?.key}
-              className={"o-tag " + (r.key === current?.key ? "rose" : "")}
+              className="o-btn"
               onClick={() => setChoice(r.key)}
             >
               {arrivalLabel(graph, r)}
@@ -254,7 +312,11 @@ function NodeShots({
           ))}
         </div>
       ) : null}
-      {current && <p>当前来路：{arrivalLabel(graph, current)}</p>}
+      {current && (
+        <p className="o-film-current">
+          当前来路 <strong>{arrivalLabel(graph, current)}</strong>
+        </p>
+      )}
       {saved && !oldRoute && (
         <p className="o-tag warn" role="alert">
           来路『{formerLabel || saved.routeKey}』在 V{graph.graphVersion}{" "}
@@ -267,15 +329,24 @@ function NodeShots({
         </p>
       )}
       <div className="o-film-panels">
-        <section className="film-panel film-description">
+        <FilmBoard
+          key={current?.key}
+          frames={filmFrames(projectId, node, content)}
+        />
+        <section className="o-card o-shot-script">
           <div className="film-heading">
             <h3>节点分镜与 POV 视频提示词</h3>
           </div>
-          <pre className="o-production-text">{content}</pre>
+          <pre className="o-production-text">
+            {current
+              ? content
+              : "选择来路后，这里会显示玩家在此节点看到的正文。"}
+          </pre>
           <label>
             补充制作要求{" "}
             <textarea
               className="o-input"
+              placeholder="例如，镜头停在门边，等他说完再抬头。"
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
             />
@@ -293,6 +364,7 @@ function NodeShots({
               disabled={!prompt || busy}
               onClick={() => file.current.click()}
             >
+              <Upload size={14} aria-hidden="true" />
               导入分镜结果
             </button>
             <input
@@ -317,6 +389,7 @@ function NodeShots({
                 )
               }
             >
+              <Download size={14} aria-hidden="true" />
               导出提示词请求
             </button>
             {saved && (
@@ -330,6 +403,7 @@ function NodeShots({
                   )
                 }
               >
+                <Download size={14} aria-hidden="true" />
                 导出分镜结果
               </button>
             )}
@@ -338,7 +412,7 @@ function NodeShots({
         </section>
       </div>
       {saved?.groups.map((g) => (
-        <section className="o-card" key={g.sbid}>
+        <section className="o-card o-shot-result" key={g.sbid}>
           <h4>
             分镜 {g.sbid} · {g.duration} 秒
           </h4>

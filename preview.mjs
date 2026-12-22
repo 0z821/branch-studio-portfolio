@@ -56,6 +56,9 @@ export function previewPatch(
   const changes = impact(p.graph, result.graph),
     summary = summarizePatch(p.graph, result.graph, result.touched);
   function publish(issues) {
+    // A second tab may have submitted another proposal while verification was running.
+    if (source === "exploration" && store.pendingPatch(id))
+      return { error: "pending" };
     const patch_id = store.savePendingPatch(
       id,
       { ...input, source, thread_id: threadId, run_id: runId },

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+const portraits = { zhixia: "heroine", guyan: "expert", lu: "press" };
 const roles = {
   heroine: "女主",
   love_interest: "可攻略角色",
@@ -84,23 +85,12 @@ export default function Facts({ projectId, server, onRefresh, onClose }) {
     <section
       role="dialog"
       aria-label="项目设定"
-      className="o-card"
-      style={{
-        position: "absolute",
-        right: 12,
-        top: 64,
-        bottom: 12,
-        zIndex: 12,
-        width: "min(640px,95%)",
-        overflow: "auto",
-        padding: 20,
-      }}
+      className="o-drawer o-facts"
     >
-      <header style={{ display: "flex", justifyContent: "space-between" }}>
-        <h2>项目设定</h2>
-        <button className="o-btn" onClick={onClose}>
-          关闭
-        </button>
+      <header className="o-tools">
+        <h2 className="o-title">项目设定</h2>
+        <span className="o-spacer" />
+        <button className="o-btn" onClick={onClose}>关闭</button>
       </header>
       {conflict?.other && (
         <section role="alert" className="o-card">
@@ -146,7 +136,11 @@ export default function Facts({ projectId, server, onRefresh, onClose }) {
           }
         >
           <div className="o-char-head">
-            <span className="o-char-mono">{c.name.slice(-1)}</span>
+            {projectId === "otome-demo" && portraits[c.id] ? (
+              <img className="o-portrait" alt="" src={`/otome/${portraits[c.id]}.webp`} />
+            ) : (
+              <span className="o-char-mono">{c.name.slice(-1)}</span>
+            )}
             <strong>{c.name}</strong>
             <small>{roles[c.role]}</small>
             <button className="o-btn" onClick={() => setCharacter({ ...c })}>

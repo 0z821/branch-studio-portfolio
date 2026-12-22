@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { describeCond, describeEffects } from "../../../kernel/story.mjs";
 import StoryLines from "./StoryLines.jsx";
 
-function Change({ op, graph, characters }) {
+function Change({ op, graph, characters, additions }) {
   switch (op.op) {
     case "replace_text":
       return (
@@ -38,11 +38,13 @@ function Change({ op, graph, characters }) {
       return <>删除节点</>;
     case "update_node":
       return (
-        <>修改节点 · {op.set.title ?? op.set.kind ?? op.set.ending?.type}</>
+        <>修改节点 · {op.set.title ?? (op.set.kind === "choice" ? "选择点" : op.set.kind) ?? op.set.ending?.type}</>
       );
     default: {
       const edge = graph.edges.find((e) => e.id === op.edge),
         data = op.set ?? op;
+      const target = op.target ?? edge?.target;
+      const title = additions.get(target) ?? graph.nodes.find((n) => n.id === target)?.data.title;
       return (
         <>
           {
@@ -52,7 +54,7 @@ function Change({ op, graph, characters }) {
               update_edge: "修改连线",
             }[op.op]
           }{" "}
-          · {data.label ?? edge?.label ?? op.edge}{" "}
+          · {data.label || edge?.label || title || op.edge}{" "}
           {describeEffects(data.effects ?? edge?.data.effects, graph)}{" "}
           {data.when && describeCond(data.when, graph)}
         </>
@@ -63,7 +65,7 @@ function Change({ op, graph, characters }) {
 
 export default function PatchCard({
   patch,
-  graph,
+  graph: original,
   nodeId,
   onLocate,
   onApply,
@@ -72,12 +74,16 @@ export default function PatchCard({
   busy,
   characters,
 }) {
+  const graph = patch.new_flags?.length
+    ? { ...original, state: { ...original.state, flags: [...original.state.flags, ...patch.new_flags] } }
+    : original;
   const [acks, setAcks] = useState([]);
   const [note, setNote] = useState(null);
   const { impact, issues } = patch.preview;
   const blocked = issues.some(
     (i) => i.level === "block" && (!i.factId || !acks.includes(i.factId)),
   );
+  const additions = new Map(patch.ops.filter((op) => op.op === "add_node").map((op) => [op.tmp, op.title]));
   const groups = new Map();
   for (const op of patch.ops) {
     const id =
@@ -96,7 +102,7 @@ export default function PatchCard({
         <span>{patch.ops.length} 项改动</span>
       </header>
       <div className="o-patch-sec">
-        <h4>逐项改动</h4>
+        <h4>{patch.source === "exploration" ? patch.request : "逐项改动"}</h4>
         {[...groups].map(([id, ops]) => {
           const n = graph.nodes.find((x) => x.id === id);
           return (
@@ -116,7 +122,7 @@ export default function PatchCard({
               </div>
               {ops.map((op, i) => (
                 <div key={i}>
-                  <Change {...{ op, graph, characters }} />
+                  <Change {...{ op, graph, characters, additions }} />
                   {op.reason && <p className="o-op-why">{op.reason}</p>}
                 </div>
               ))}
@@ -150,8 +156,9 @@ export default function PatchCard({
       </div>
       <div className="o-patch-sec">
         <h4>检查结果</h4>
+        {patch.source === "exploration" && <p>{patch.review}</p>}
         {issues.length === 0
-          ? "检查通过"
+          ? patch.source === "exploration" ? "未发现新增结构问题" : "检查通过"
           : issues.map((i) => (
               <div key={i.id} className="o-issue">
                 <span

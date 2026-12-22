@@ -54,9 +54,11 @@ test("梳理行定位、两轮改写和确认使用同一项目已保存的数�
         project.facts.facts.some((f) => f.text === "新的不可改事实"),
       ).toBeTruthy();
       const round2 = { ...sample("plan").round2, confirmed: false };
-      // The first generation contains a broken link that the option editor cannot fix.
-      if (stages.filter((s) => s === "plan2").length === 1)
+      // An incomplete sketch must still leave the regeneration button accessible.
+      if (stages.filter((s) => s === "plan2").length === 1) {
         round2.links[0].to = "missing";
+        delete round2.nodes[0].title;
+      }
       await request.put(path + "/plan", {
         data: { round1: project.plan.round1, round2 },
       });
@@ -280,4 +282,33 @@ test("两窗口编辑不同字段时拒绝过期草稿，载入最新内容后�
     "关门",
     "点灯",
   ]);
+});
+
+test("视频制作切换分镜与来路时，主画面、缩略图和影片保持一致", async ({ page, request }) => {
+  await request.post(api, { data: { sample: true } });
+  await page.goto("/?demo=otome");
+  await page.getByRole("button", { name: /视频制作/ }).click();
+  const video = page.locator(".film-screen video");
+  const strip = page.locator(".film-versions");
+  const frame = async (name) => {
+    const image = "/otome/" + name + ".webp";
+    await expect(strip.locator("button[aria-pressed=true] img")).toHaveAttribute("src", image);
+    await expect(video).toHaveAttribute("poster", image);
+    await expect(video).toHaveAttribute("src", "/otome/film/" + name + ".mp4");
+    await expect.poll(() => video.evaluate((el) => el.readyState)).toBeGreaterThan(1);
+  };
+  await frame("arrival");
+  await strip.getByRole("button").nth(2).click();
+  await frame("gloves");
+  await page.getByLabel("制作节点").selectOption("n6");
+  const routes = page.getByRole("group", { name: "制作来路" });
+  await routes.getByRole("button", { name: /自己去库房/ }).click();
+  await frame("office");
+  await strip.getByRole("button").nth(2).click();
+  await frame("archive");
+  await routes.getByRole("button", { name: /发消息给陆星野/ }).click();
+  await frame("office");
+  await expect(strip.locator('img[src*="archive"]')).toHaveCount(0);
+  await strip.getByRole("button").nth(2).click();
+  await frame("rider");
 });

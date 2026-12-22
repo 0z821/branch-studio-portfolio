@@ -2,6 +2,12 @@ import "./pipeline.css";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Sparkles,
+  Orbit,
+  RotateCcw,
+  ChevronDown,
+  ListTree,
+  History,
+  PenLine,
   Play,
   Settings,
   Plus,
@@ -14,6 +20,7 @@ import Segments, { EdgeEditor } from "./Segments.jsx";
 import Versions from "./Versions.jsx";
 import Evidence, { Upload } from "./Evidence.jsx";
 import Director from "./Director.jsx";
+import Exploration from "./Exploration.jsx";
 import TextPlay from "./TextPlay.jsx";
 import Plan from "./Plan.jsx";
 import Facts from "./Facts.jsx";
@@ -36,6 +43,7 @@ export default function OtomeWorkbench({ SettingsDialog }) {
     [selected, setSelected] = useState(null),
     [edgeId, setEdge] = useState(null),
     [play, setPlay] = useState(null),
+    [exploreSeed, setExploreSeed] = useState(""),
     [notice, setNotice] = useState(""),
     [error, setError] = useState(""),
     [pipeline, setPipeline] = useState(null),
@@ -132,6 +140,7 @@ export default function OtomeWorkbench({ SettingsDialog }) {
     setPipeline(null);
     setServer(null);
     setPlay(null);
+    setExploreSeed("");
     setSelected(null);
     setEdge(null);
     setPanel("director");
@@ -153,7 +162,10 @@ export default function OtomeWorkbench({ SettingsDialog }) {
         if (!live) return;
         data = await refresh();
       }
-      if (live) setPage(firstPage(data.meta.stage));
+      if (live) {
+        const entry = new URLSearchParams(location.search).get("explore");
+        setPage(data.graph && entry === "1" ? "explore" : firstPage(data.meta.stage));
+      }
     })().catch((e) => live && setError(e.message));
     return () => {
       live = false;
@@ -269,8 +281,8 @@ export default function OtomeWorkbench({ SettingsDialog }) {
     setPage("graph");
     setPanel("node");
     if (center)
-      instance.current?.setCenter(n.position.x + 108, n.position.y + 48, {
-        zoom: 0.9,
+      instance.current?.setCenter(n.position.x + 134, n.position.y + 71, {
+        zoom: 1,
         duration: 200,
       });
   }
@@ -296,6 +308,10 @@ export default function OtomeWorkbench({ SettingsDialog }) {
       showError(e);
     }
   }
+  function openExploration(message = "") {
+    setExploreSeed(message);
+    setPage("explore");
+  }
   const playFrom = (nodeId) => setPlay({ nodeId, key: crypto.randomUUID() });
   const shared = {
     projectId: pid,
@@ -316,58 +332,132 @@ export default function OtomeWorkbench({ SettingsDialog }) {
       <div className="o-workspace-screen" hidden={!!play}>
         <header className="o-header">
           <span className="o-brand">
-            <Sparkles size={19} />
+            <svg
+              viewBox="0 0 56 56"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <circle cx="28" cy="28" r="20" strokeDasharray="53 10" />
+              <ellipse
+                cx="28"
+                cy="28"
+                rx="29"
+                ry="9"
+                transform="rotate(-33 28 28)"
+              />
+              <path
+                d="M14 19Q25 22 29 27Q34 16 45 12L33 30L34 40L28 34L20 39L24 30Z"
+                fill="currentColor"
+                stroke="none"
+              />
+              <path
+                d="M15 3Q15 11 9 11Q15 11 15 19Q15 11 21 11Q15 11 15 3Z"
+                fill="currentColor"
+              />
+              <circle cx="41" cy="43" r="1.8" fill="currentColor" />
+            </svg>
             {brand}
           </span>
           {server && (
             <>
-              <select
-                aria-label="项目切换"
-                value={pid}
-                onChange={(e) => selectProject(e.target.value)}
-              >
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
+              <div className="o-project">
+                <select
+                  aria-label="项目切换"
+                  value={pid}
+                  onChange={(e) => selectProject(e.target.value)}
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={14} />
+              </div>
               {pid === sample && (
-                <>
-                  <span className="o-tag gold">样本项目</span>
-                  <button
-                    className="o-btn sm"
-                    onClick={async () => {
-                      if (window.confirm("重置样本并恢复到剧情图 V1？"))
-                        try {
-                          await request("", "POST", { sample: true });
-                          await refresh();
-                          setPanel("director");
-                          setSelected(null);
-                          setPlay(null);
-                          setPage("graph");
-                          setDrawer(null);
-                        } catch (e) {
-                          showError(e);
-                        }
-                    }}
-                  >
-                    重置样本
-                  </button>
-                </>
+                <button
+                  className="o-reset"
+                  aria-label="重置样本"
+                  title="重置样本"
+                  onClick={async () => {
+                    if (window.confirm("重置样本并恢复到剧情图 V1？"))
+                      try {
+                        await request("", "POST", { sample: true });
+                        await refresh();
+                        setPanel("director");
+                        setSelected(null);
+                        setPlay(null);
+                        setPage("graph");
+                        setDrawer(null);
+                      } catch (e) {
+                        showError(e);
+                      }
+                  }}
+                >
+                  <span>样本</span>
+                  <RotateCcw size={13} />
+                </button>
               )}
-              <span className="o-spacer" />
-              <button className="o-btn" onClick={() => setDrawer("facts")}>
-                <BookOpen size={14} />
-                项目设定
-              </button>
-              <button
-                aria-label="模型设置"
-                className="o-btn"
-                onClick={() => setDrawer("settings")}
-              >
-                <Settings size={14} />
-              </button>
+              <nav className="o-worksteps" aria-label="工作流程">
+                {Object.entries({
+                  prepare: "剧本准备",
+                  plan: "改编方案",
+                  graph: "流程拆解",
+                  production: "视频制作",
+                }).map(([id, title], i) => (
+                  <button
+                    key={id}
+                    disabled={
+                      (id === "plan" &&
+                        !server.plan &&
+                        !server.evidence?.confirmed) ||
+                      ((id === "graph" || id === "production") && !graph) ||
+                      !!pipeline
+                    }
+                    aria-current={page === id ? "step" : undefined}
+                    onClick={() => setPage(id)}
+                  >
+                    <small>0{i + 1}</small> {title}
+                  </button>
+                ))}
+                {graph && (
+                  <button
+                    aria-current={page === "explore" ? "page" : undefined}
+                    disabled={!!pipeline}
+                    onClick={() => openExploration()}
+                  >
+                    <Orbit size={18} /> 支线探索
+                  </button>
+                )}
+              </nav>
+              <div className="o-utilities">
+                <button
+                  title="项目设定"
+                  aria-label="项目设定"
+                  onClick={() => setDrawer("facts")}
+                >
+                  <BookOpen size={18} />
+                  <span>项目设定</span>
+                </button>
+                <button
+                  title="模型设置"
+                  aria-label="模型设置"
+                  onClick={() => setDrawer("settings")}
+                >
+                  <Settings size={18} />
+                </button>
+                {graph && (
+                  <button
+                    className="o-btn primary o-try"
+                    aria-label="文字试玩"
+                    title="文字试玩"
+                    onClick={() => playFrom(null)}
+                  >
+                    <Play size={14} fill="currentColor" /> <span>文字试玩</span>
+                  </button>
+                )}
+              </div>
             </>
           )}
         </header>
@@ -389,35 +479,6 @@ export default function OtomeWorkbench({ SettingsDialog }) {
           <p className="o-empty">{error ? "项目载入失败" : "正在载入项目…"}</p>
         ) : (
           <>
-            <nav className="o-worksteps" aria-label="工作流程">
-              {Object.entries({
-                prepare: "剧本准备",
-                plan: "改编方案",
-                graph: "流程拆解",
-                production: "视频制作",
-              }).map(([id, title], i) => (
-                <button
-                  key={id}
-                  disabled={
-                    (id === "plan" &&
-                      !server.plan &&
-                      !server.evidence?.confirmed) ||
-                    ((id === "graph" || id === "production") && !graph) ||
-                    !!pipeline
-                  }
-                  aria-current={page === id ? "step" : undefined}
-                  onClick={() => setPage(id)}
-                >
-                  <small>0{i + 1}</small> {title}
-                </button>
-              ))}
-              <span className="o-spacer" />
-              {graph && (
-                <button onClick={() => playFrom(null)}>
-                  <Play size={14} /> 文字试玩
-                </button>
-              )}
-            </nav>
             {pipeline && (
               <p className="o-pipeline-progress" role="status">
                 {pipeline.label}
@@ -427,29 +488,65 @@ export default function OtomeWorkbench({ SettingsDialog }) {
               <Evidence key={pid} {...shared} onUpload={openUpload} />
             ) : page === "plan" ? (
               <Plan key={pid} {...shared} />
+            ) : page === "explore" ? (
+              <Exploration
+                key={pid + server.meta.createdAt}
+                {...shared}
+                initialRequest={exploreSeed}
+                onClose={() => setPage("graph")}
+                onSettings={() => setDrawer("settings")}
+                onTrial={(trial) => setPlay({ nodeId: trial.startId, key: crypto.randomUUID(), graph: trial.graph })}
+                onProposed={async (id) => {
+                  await refresh();
+                  if (selectedProject.current !== pid) return;
+                  setSelected(id);
+                  setEdge(null);
+                  setPage("graph");
+                  setPanel("director");
+                }}
+              />
             ) : page === "production" ? (
               <Production key={pid} {...shared} />
             ) : (
               graph && (
                 <main className="o-workbench">
-                  <aside className="o-directory">
-                    <div className="o-tools">
+                  <aside
+                    className="o-directory"
+                    id="o-directory"
+                    data-open={drawer === "directory"}
+                  >
+                    <div className="o-directory-head">
+                      <ListTree size={17} />
                       <b>节点目录</b>
                       <small>{graph.nodes.length}</small>
                     </div>
-                    {graph.nodes.map((n) => (
+                    {graph.nodes.map((n, index) => (
                       <button
                         className={selected === n.id ? "active" : ""}
                         key={n.id}
-                        onClick={() => locate(n.id, true)}
+                        onClick={() => {
+                          setDrawer(null);
+                          locate(n.id, true);
+                        }}
                       >
-                        <small>{n.id}</small>
-                        {n.data.title}
+                        <small title={n.id}>
+                          {String(index + 1).padStart(2, "0")}
+                        </small>
+                        <span>{n.data.title}</span>
+                        {n.data.kind === "choice" && (
+                          <GitBranch size={13} aria-label="选择" />
+                        )}
+                        {n.data.kind === "ending" && (
+                          <span className="o-finale" aria-label="结局">
+                            ✧
+                          </span>
+                        )}
                       </button>
                     ))}
                     <button
                       className="o-add"
                       onClick={() => {
+                        setDrawer(null);
                         const title = window.prompt("节点标题");
                         if (title?.trim())
                           manual([
@@ -467,23 +564,25 @@ export default function OtomeWorkbench({ SettingsDialog }) {
                       新增节点
                     </button>
                   </aside>
-                  <Canvas
-                    graph={graph}
-                    selected={selected}
-                    edgeId={edgeId}
-                    instance={instance}
-                    selectNode={locate}
-                    selectEdge={pickEdge}
-                    manual={manual}
-                    saveLayout={layout}
-                    summary={summary}
-                  >
+                  <section className="o-map">
                     <div className="o-versionbar" aria-label="剧情图版本条">
+                      <button
+                        className="o-directory-toggle"
+                        aria-controls="o-directory"
+                        aria-expanded={drawer === "directory"}
+                        aria-label="节点目录"
+                        title="节点目录"
+                        onClick={() =>
+                          setDrawer(drawer === "directory" ? null : "directory")
+                        }
+                      >
+                        <ListTree size={16} />
+                      </button>
                       <button
                         className="ver"
                         onClick={() => setDrawer("versions")}
                       >
-                        剧情图 V{graph.graphVersion}
+                        <History size={15} /> 剧情图 V{graph.graphVersion}
                       </button>
                       <button
                         onClick={() =>
@@ -493,7 +592,7 @@ export default function OtomeWorkbench({ SettingsDialog }) {
                           )
                         }
                       >
-                        待写正文{" "}
+                        <PenLine size={14} /> 待写正文{" "}
                         {graph.nodes.filter((n) => n.data.pending).length}
                       </button>
                       <button
@@ -508,20 +607,30 @@ export default function OtomeWorkbench({ SettingsDialog }) {
                         检查问题 {issues.length}
                       </button>
                     </div>
-                  </Canvas>
+                    <Canvas
+                      projectId={pid}
+                      graph={graph}
+                      selected={selected}
+                      edgeId={edgeId}
+                      instance={instance}
+                      selectNode={locate}
+                      selectEdge={pickEdge}
+                      manual={manual}
+                      saveLayout={layout}
+                      summary={summary}
+                    />
+                  </section>
                   <aside className="o-side">
                     <nav className="o-side-nav">
                       <button
-                        className={
-                          "o-btn " + (panel === "director" ? "primary" : "")
-                        }
+                        aria-pressed={panel === "director"}
                         onClick={() => setPanel("director")}
                       >
                         <Sparkles size={14} />
                         导演助手
                       </button>
                       <button
-                        className="o-btn"
+                        aria-pressed={panel === "node" || panel === "edge"}
                         onClick={() => {
                           if (!node && !edge) locate(graph.nodes[0]?.id);
                           else setPanel(edge ? "edge" : "node");
@@ -539,6 +648,8 @@ export default function OtomeWorkbench({ SettingsDialog }) {
                         <Director
                           key={pid + server.meta.createdAt}
                           {...shared}
+                          onExplore={openExploration}
+                          onSettings={() => setDrawer("settings")}
                           onClose={() => setPanel("node")}
                         />
                       </div>
@@ -704,6 +815,8 @@ export default function OtomeWorkbench({ SettingsDialog }) {
           key={play.key}
           {...shared}
           nodeId={play.nodeId}
+          graph={play.graph ?? graph}
+          trial={!!play.graph}
           onClose={() => setPlay(null)}
         />
       )}

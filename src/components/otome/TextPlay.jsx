@@ -1,6 +1,16 @@
 import "./play-layout.css";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ChevronRight,
+  ChevronsRight,
+  Feather,
+  Heart,
+  Route,
+  Sparkle,
+  X,
+} from "lucide-react";
+import { sceneArt } from "./art.mjs";
+import {
   arrivals,
   enumerateRoutes,
   nextMoves,
@@ -62,6 +72,7 @@ export default function TextPlay({
   projectId,
   server,
   graph: live,
+  trial = false,
   nodeId,
   onClose,
   onLocate,
@@ -75,14 +86,14 @@ export default function TextPlay({
     [graph, nodeId, mid],
   );
   const routes = useMemo(() => enumerateRoutes(graph), [graph]);
-  const [paths, setPaths] = useState(() => (mid ? [] : [[]])),
+  const [paths, setPaths] = useState(() => (mid ? (trial && options.length === 1 ? [options[0].edges] : []) : [[]])),
     [checked, setChecked] = useState([]),
     [hidden, setHidden] = useState(false),
     [error, setError] = useState("");
   const [played, setPlayed] = useState(
     () =>
       new Set(
-        (server.plays ?? [])
+        (trial ? [] : server.plays ?? [])
           .filter((p) => p.version === graph.graphVersion)
           .map((p) => p.routeKey),
       ),
@@ -98,7 +109,7 @@ export default function TextPlay({
   );
   const title = (id) => graph.nodes.find((n) => n.id === id)?.data.title ?? id;
   useEffect(() => {
-    if (graph.graphVersion <= 1) return;
+    if (trial || graph.graphVersion <= 1) return;
     const ac = new AbortController();
     fetch(
       "/api/projects/" +
@@ -113,7 +124,7 @@ export default function TextPlay({
       })
       .catch(() => {});
     return () => ac.abort();
-  }, [projectId, graph]);
+  }, [projectId, graph, trial]);
   useEffect(() => {
     for (const path of paths) {
       const route = routes.find(
@@ -124,6 +135,10 @@ export default function TextPlay({
       );
       if (!route || played.has(route.key) || requests.current.has(route.key))
         continue;
+      if (trial) {
+        setPlayed((old) => new Set([...old, route.key]));
+        continue;
+      }
       requests.current.add(route.key);
       fetch("/api/projects/" + encodeURIComponent(projectId) + "/plays", {
         method: "POST",
@@ -143,7 +158,7 @@ export default function TextPlay({
           setError("试玩记录未保存");
         });
     }
-  }, [paths, routes, projectId, graph, played, retry]);
+  }, [paths, routes, projectId, graph, played, retry, trial]);
   const open = (next) => {
     setPaths(next);
     setLastEffects([]);
@@ -154,78 +169,118 @@ export default function TextPlay({
     setPaths((old) => old.map((p, j) => (j === i ? [...p, e.id] : p)));
     setLastEffects((old) => Object.assign([...old], { [i]: e }));
   };
+  const [recordsOpen, setRecordsOpen] = useState(false);
+  const picker = mid && (
+    <div className="o-route-picker">
+      <h3>{title(nodeId)} · 来路 {options.length} 条</h3>
+      {options.length > 1 && <p>选择一条来路开始，或勾选两条并排对照。</p>}
+      {options.length ? (
+        options.map((a) => (
+          <div key={a.key}>
+            {options.length > 1 && (
+              <input
+                aria-label={"对照 " + arrivalLabel(graph, a)}
+                type="checkbox"
+                checked={checked.includes(a.key)}
+                disabled={checked.length >= 2 && !checked.includes(a.key)}
+                onChange={(e) =>
+                  setChecked(
+                    e.target.checked
+                      ? [...checked, a.key]
+                      : checked.filter((k) => k !== a.key),
+                  )
+                }
+              />
+            )}
+            <button
+              className="o-choice"
+              onClick={() => {
+                open([a.edges]);
+                setRecordsOpen(options.length > 1 && !trial && window.innerWidth >= 960);
+              }}
+            >
+              {arrivalLabel(graph, a)}
+              <ChevronRight size={16} aria-hidden />
+            </button>
+          </div>
+        ))
+      ) : (
+        <p>没有路线能走到『{title(nodeId)}』，请先处理检查问题</p>
+      )}
+      {options.length > 1 && (
+        <button
+          className="o-btn primary"
+          disabled={checked.length !== 2}
+          onClick={() => {
+            open(checked.map((k) => options.find((a) => a.key === k).edges));
+            setRecordsOpen(false);
+          }}
+        >
+          对照试玩
+        </button>
+      )}
+    </div>
+  );
   return (
     <section className="o-play o-textplay" aria-label="剧本试玩">
       <div className="o-play-top">
-        <strong>剧本试玩</strong>
-        <span className="o-tag gold">剧情图 V{graph.graphVersion}</span>
-        <span className="o-spacer" />
-        <button className="o-btn" onClick={onClose}>
-          退出试玩
+        <strong><Sparkle size={19} aria-hidden />{trial ? "支线试演" : "剧本试玩"}</strong>
+        <div className="o-play-version">
+          <span>剧情图 V{graph.graphVersion}</span>
+          {trial && <span>临时副本 · 不写入正式记录</span>}
+        </div>
+        {frames.length > 0 && (
+          <label className="o-play-filter">
+            <input
+              type="checkbox"
+              checked={hidden}
+              onChange={(e) => setHidden(e.target.checked)}
+            />
+            显示未触发内容
+          </label>
+        )}
+        <button
+          className="o-records-toggle"
+          aria-expanded={recordsOpen}
+          onClick={() => setRecordsOpen(!recordsOpen)}
+        >
+          <Route size={16} aria-hidden />
+          路线记录
+          <span>已试玩 {played.size} / {routes.length}</span>
         </button>
+        <button className="o-play-exit" onClick={onClose}>
+          <X size={17} aria-hidden />退出试玩
+        </button>
+        {live.graphVersion !== graph.graphVersion && (
+          <p role="status">
+            剧情图已更新到 V{live.graphVersion}，你正在试玩 V{graph.graphVersion}
+          </p>
+        )}
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            <button
+              onClick={() => {
+                setError("");
+                setRetry(retry + 1);
+              }}
+            >
+              重试
+            </button>
+          </p>
+        )}
       </div>
-      {live.graphVersion !== graph.graphVersion && (
-        <p role="status">
-          剧情图已更新到 V{live.graphVersion}，你正在试玩 V{graph.graphVersion}
-        </p>
-      )}
       <div className="o-play-layout">
         <main className="o-play-main">
-          {mid && (
-            <div className="o-route-picker">
-              <h3>
-                {title(nodeId)} · 来路 {options.length} 条
-              </h3>
-              {options.length ? (
-                options.map((a) => (
-                  <div key={a.key}>
-                    <input
-                      aria-label={"对照 " + arrivalLabel(graph, a)}
-                      type="checkbox"
-                      checked={checked.includes(a.key)}
-                      disabled={checked.length >= 2 && !checked.includes(a.key)}
-                      onChange={(e) =>
-                        setChecked(
-                          e.target.checked
-                            ? [...checked, a.key]
-                            : checked.filter((k) => k !== a.key),
-                        )
-                      }
-                    />
-                    <button className="o-btn" onClick={() => open([a.edges])}>
-                      {arrivalLabel(graph, a)}
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <p>没有路线能走到『{title(nodeId)}』，请先处理检查问题</p>
-              )}
-              {options.length > 1 && (
-                <button
-                  className="o-btn"
-                  disabled={checked.length !== 2}
-                  onClick={() =>
-                    open(
-                      checked.map(
-                        (k) => options.find((a) => a.key === k).edges,
-                      ),
-                    )
-                  }
-                >
-                  对照试玩
-                </button>
-              )}
-            </div>
-          )}
-          {frames.length > 0 && (
-            <label className="o-play-filter">
-              <input
-                type="checkbox"
-                checked={hidden}
-                onChange={(e) => setHidden(e.target.checked)}
+          {!frames.length && (
+            <div className="o-play-entry">
+              <img
+                className="o-play-art"
+                src={sceneArt(projectId, graph.nodes.find((n) => n.id === nodeId))}
+                alt=""
               />
-              显示未触发内容
-            </label>
+              {picker}
+            </div>
           )}
           <div
             className={
@@ -248,8 +303,10 @@ export default function TextPlay({
               const old = previous?.nodes.find((v) => v.id === at),
                 last = lastEffects[i];
               return (
-                <article key={i}>
-                  <div className="o-play-top">
+                <article className="o-scene-frame" key={i}>
+                  <img className="o-play-art" src={sceneArt(projectId, n)} alt="" />
+                  <div className="o-play-stats">
+                    {other && <strong>对照 {i === 0 ? "A" : "B"}</strong>}
                     {graph.state.affinities.map((a, idx) => {
                       const fx = last?.data.effects?.find(
                         (f) => f.aff === a.id,
@@ -260,6 +317,7 @@ export default function TextPlay({
                           className="o-meter"
                           data-c={(idx % 4) + 1}
                         >
+                          <Heart size={14} aria-hidden />
                           {a.label} <b>{state.aff[a.id]}</b>
                           {fx && (
                             <span className="delta" key={last.id}>
@@ -270,7 +328,8 @@ export default function TextPlay({
                         </span>
                       );
                     })}
-                    <span className="o-tag gold">
+                    <span className="o-play-clues">
+                      <Feather size={14} aria-hidden />
                       线索：
                       {state.flags
                         .map(
@@ -281,8 +340,12 @@ export default function TextPlay({
                         .join("、") || "无"}
                     </span>
                   </div>
-                  <div className="o-stage">
-                    <h2 className="o-scene-title">{n.data.title}</h2>
+                  <div className="o-stage" key={at}>
+                    <h2 className="o-scene-title">
+                      <span>第 {String(frame.steps.length).padStart(2, "0")} 幕</span>
+                      {n.data.title}
+                      <Sparkle size={16} aria-hidden />
+                    </h2>
                     {n.data.pending ? (
                       <>
                         <p>『{n.data.title}』还没有正文</p>
@@ -298,51 +361,53 @@ export default function TextPlay({
                       </>
                     ) : (
                       <>
-                        {last && effectsText(last, graph) && (
-                          <p role="status" className="o-tag ok">
-                            {effectsText(last, graph)}
-                          </p>
-                        )}
-                        {n.data.segments.map((seg) => {
-                          const shown = content.shown.some(
-                            (s) => s.id === seg.id,
-                          );
-                          if (!shown && !hidden) return null;
-                          const changed =
-                            previous &&
-                            old?.data.segments.find((s) => s.id === seg.id)
-                              ?.text !== seg.text;
-                          return (
-                            <div
-                              key={seg.id}
-                              style={shown ? undefined : { opacity: 0.55 }}
-                            >
-                              {seg.when && (
-                                <small className="o-seg-when">
-                                  {shown
-                                    ? because(seg.when, graph)
-                                    : "未满足：" +
-                                      describeCond(seg.when, graph)}
-                                </small>
-                              )}
-                              <StoryLines
-                                text={seg.text}
-                                characters={server.facts?.characters}
-                                loveInterests={server.meta?.loveInterests}
-                                className={
-                                  changed
-                                    ? "new"
-                                    : shown &&
-                                        (otherShown
-                                          ? !otherShown.has(seg.id)
-                                          : seg.when)
-                                      ? "only"
-                                      : ""
-                                }
-                              />
-                            </div>
-                          );
-                        })}
+                        <div className="o-script" tabIndex={0} aria-label="本幕正文">
+                          {last && effectsText(last, graph) && (
+                            <p role="status" className="o-play-effects">
+                              {effectsText(last, graph)}
+                            </p>
+                          )}
+                          {n.data.segments.map((seg) => {
+                            const shown = content.shown.some(
+                              (s) => s.id === seg.id,
+                            );
+                            if (!shown && !hidden) return null;
+                            const changed =
+                              previous &&
+                              old?.data.segments.find((s) => s.id === seg.id)
+                                ?.text !== seg.text;
+                            return (
+                              <div
+                                key={seg.id}
+                                className={shown ? undefined : "o-play-unmet"}
+                              >
+                                {seg.when && (
+                                  <small className="o-seg-when">
+                                    {shown
+                                      ? because(seg.when, graph)
+                                      : "未满足：" +
+                                        describeCond(seg.when, graph)}
+                                  </small>
+                                )}
+                                <StoryLines
+                                  text={seg.text}
+                                  characters={server.facts?.characters}
+                                  loveInterests={server.meta?.loveInterests}
+                                  className={
+                                    changed
+                                      ? "new"
+                                      : shown &&
+                                          (otherShown
+                                            ? !otherShown.has(seg.id)
+                                            : seg.when)
+                                        ? "only"
+                                        : ""
+                                  }
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
                         <div className="o-choices">
                           {m.type === "choice" &&
                             m.edges.map((e) => (
@@ -351,11 +416,14 @@ export default function TextPlay({
                                 className="o-choice"
                                 onClick={() => advance(i, e)}
                               >
-                                {e.label}
-                                {guided?.edges[paths[i].length] === e.id && (
-                                  <small className="o-tag">所选路线</small>
-                                )}
-                                <small>{effectsText(e, graph)}</small>
+                                <span>
+                                  {e.label}
+                                  {guided?.edges[paths[i].length] === e.id && (
+                                    <small className="o-tag">所选路线</small>
+                                  )}
+                                  {effectsText(e, graph) && <small>{effectsText(e, graph)}</small>}
+                                </span>
+                                <ChevronRight size={18} aria-hidden />
                               </button>
                             ))}
                           {["auto", "next"].includes(m.type) && (
@@ -365,32 +433,32 @@ export default function TextPlay({
                                 className="o-btn primary"
                                 onClick={() => advance(i, m.edge)}
                               >
-                                继续
+                                继续 <ChevronsRight size={18} aria-hidden />
                               </button>
                             </>
                           )}
                           {m.type === "stuck" && <p role="alert">{m.reason}</p>}
+                          {m.type === "end" &&
+                            (ending ? (
+                              <div
+                                className="o-ending"
+                                data-c={
+                                  ending.target
+                                    ? (graph.state.affinities.findIndex(
+                                        (a) => a.id === ending.target,
+                                      ) %
+                                        4) +
+                                      1
+                                    : undefined
+                                }
+                              >
+                                <span>{ending.type} 结局</span>
+                                <h3>{n.data.title}</h3>
+                              </div>
+                            ) : (
+                              <p>此处没有后续剧情，请检查连线。</p>
+                            ))}
                         </div>
-                        {m.type === "end" &&
-                          (ending ? (
-                            <div
-                              className="o-ending"
-                              data-c={
-                                ending.target
-                                  ? (graph.state.affinities.findIndex(
-                                      (a) => a.id === ending.target,
-                                    ) %
-                                      4) +
-                                    1
-                                  : undefined
-                              }
-                            >
-                              <span>{ending.type} 结局</span>
-                              <h3>{n.data.title}</h3>
-                            </div>
-                          ) : (
-                            <p>此处没有后续剧情，请检查连线。</p>
-                          ))}
                       </>
                     )}
                   </div>
@@ -399,11 +467,9 @@ export default function TextPlay({
             })}
           </div>
         </main>
-        <aside className="o-play-records">
+        <aside className="o-play-records" hidden={!recordsOpen}>
+          {frames.length > 0 && picker}
           <h3>路线记录</h3>
-          <p>
-            已试玩 {played.size} / {routes.length}
-          </p>
           {[false, true].map((done) => (
             <details key={String(done)} open={!done}>
               <summary>{done ? "已试玩" : "未试玩"}</summary>
@@ -416,6 +482,7 @@ export default function TextPlay({
                     onClick={() => {
                       open([[]]);
                       setGuided(r);
+                      setRecordsOpen(false);
                     }}
                   >
                     {r.choices
@@ -426,19 +493,6 @@ export default function TextPlay({
                 ))}
             </details>
           ))}
-          {error && (
-            <p role="alert">
-              {error}{" "}
-              <button
-                onClick={() => {
-                  setError("");
-                  setRetry(retry + 1);
-                }}
-              >
-                重试
-              </button>
-            </p>
-          )}
         </aside>
       </div>
     </section>

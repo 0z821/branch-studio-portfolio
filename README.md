@@ -4,25 +4,53 @@
 
 **面向编剧的乙女向互动影游创作工作台**
 
-把一部短剧改成可试玩的分支故事，让编剧逐条核对选择、角色知情和台词的变化。
+从一场戏出发，比较三个走向，挑一个继续写，或把两轮创意融合成一条能试玩的支线。
 
 ![Node](https://img.shields.io/badge/Node-%E2%89%A5%2022.12-5FA04E?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1.x-1C3C3C)
 ![MCP](https://img.shields.io/badge/MCP-stdio-6E4AFF)
-![Tests](https://img.shields.io/badge/tests-134%20unit%20%2B%2017%20e2e-2EA043)
+![Tests](https://img.shields.io/badge/tests-177%20unit%20%2B%2026%20e2e-2EA043)
 
-[技术演示](#技术演示--1-分-45-秒) · [要解决的问题](#要解决的问题) · [功能总览](#功能总览) · [端到端示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
+[支线探索](#支线探索) · [视频制作](#视频制作) · [技术演示](#技术演示--1-分-45-秒) · [功能总览](#功能总览) · [改稿示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
 
 </div>
 
 ---
 
+## 支线探索
+
+《落槌之前》的预展夜，沈知夏发现画框背面刻着父亲的记号。她叫来记者陆星野，却又不想让他把这件事写进报道。这一刻，她能做什么？
+
+![同一场戏的三个方向，半只燕子、今晚不做记者、重返拍卖行](docs/images/otome-exploration.png)
+
+选第二个「今晚不做记者」，让他交出记者证。接着把「交换秘密」和第一轮的「半只燕子」融合，得到「交换的燕子」。
+
+> △ 我摊开他的手，在掌心描了半只燕子。<br>
+> 我：“《雾港》的画框背面，刻着这个。”<br>
+> 陆星野：“尾巴……左边短一点？”<br>
+> △ 我猛地抬头。<br>
+> 明明还没画到尾巴。
+
+第二天到面馆，走过这条支线的玩家会看到一张七年前的明信片。换条路线，明信片便不会出现。编剧能在副本里试走两遍，核对差异后再决定是否采纳。这个样例在确认后从 12 条路线扩展到 16 条，保留原有 4 个结局。
+
+![陆星野在拍卖行后门接沈知夏，试玩画面显示当前人物好感与线索](docs/images/otome-play.jpg)
+
+**[在本地试玩这条支线](#本地试玩)** · 样例使用预写片段，无需模型密钥。接入模型后可以在自己的剧本里探索新走向。
+
+## 视频制作
+
+在「入职第一天」依次查看鉴定室、顾衍鉴画、白手套和《雾港》。切到「办公室对峙」，前一晚独自查证的路线会看到库房，向陆星野求助的路线会看到摩托车。
+
+[![《落槌之前》制作页，左侧切换本场四个镜头，右侧核对这条路线的正文](docs/images/otome-production.jpg)](public/otome/film/arrival.mp4)
+
+[查看首镜预览](public/otome/film/arrival.mp4) · 每镜 15 秒，以静态插画配合浮尘动效展示构图。画面取自随项目附带的素材，人物保持静止。右侧可以根据当前路线的正文另行生成分镜脚本。
+
 ## 技术演示 · 1 分 45 秒
 
 [![点击播放：心动由你技术演示](docs/images/demo-cover.jpg)](docs/demo/branch-studio-technical-demo.mp4)
 
-**▶ 点击封面播放**（1 分 45 秒 · 约 3 MB）。从上传原作开始，展示如何确定分支、按来路状态显示台词，并通过路线回放定位修改影响。片尾简要展示视频制作界面。
+**▶ 点击封面播放**（1 分 45 秒 · 约 3 MB）。这段演示录制于界面改版前，展示从上传原作、确定分支到回放路线和核对修改影响的过程。上方截图展示当前版本。
 
 ---
 
@@ -48,14 +76,15 @@
 
 ## 功能总览
 
-工作台按四个步骤组织，顶部步骤条在条件满足前保持禁用，流程不会跳步。
+工作台有四个制作步骤。生成剧情图后，可以从选中的场景进入「支线探索」。
 
 | 步骤 | 做什么 | 主要实现 |
 | --- | --- | --- |
 | **01 剧本准备** | 导入原作，确认可攻略男主与角色梳理表，核对结论逐条落到项目里 | [`agent/prompts/evidence.md`](agent/prompts/evidence.md)、[`Evidence.jsx`](src/components/otome/Evidence.jsx) |
 | **02 改编方案** | 两轮生成改编方案——先定分支骨架，再定选项、好感与条件——结构校验通过后落成剧情图 | [`plan1.md`](agent/prompts/plan1.md) / [`plan2.md`](agent/prompts/plan2.md)、[`Plan.jsx`](src/components/otome/Plan.jsx) |
 | **03 流程拆解** | 剧情图编辑、导演助手改稿、按来路文字试玩、版本记录与执行轨迹 | [`Workbench.jsx`](src/components/otome/Workbench.jsx)、[`Director.jsx`](src/components/otome/Director.jsx)、[`TextPlay.jsx`](src/components/otome/TextPlay.jsx) |
-| **04 视频制作** | 按编剧选定的来路提取当前节点正文，套用 POV 模板生成逐镜分镜 | [`Production.jsx`](src/components/otome/Production.jsx)、[`generate-storyboard.mjs`](src/generate-storyboard.mjs) |
+| **04 视频制作** | 按来路切换样本配图和预览片，提取当前节点的可见正文，套用 POV 模板生成逐镜分镜 | [`Production.jsx`](src/components/otome/Production.jsx)、[`generate-storyboard.mjs`](src/generate-storyboard.mjs) |
+| **支线探索** | 比较、衍生、跨轮融合方案，回看创意来源，生成试玩稿并提交变更单 | [`Exploration.jsx`](src/components/otome/Exploration.jsx)、[`exploration.mjs`](exploration.mjs) |
 
 贯穿四个步骤的能力：
 
@@ -88,6 +117,10 @@ flowchart LR
   UI["React 工作台<br/>src/components/otome/"] -->|HTTP + 流式事件| API["server.mjs<br/>otome-api.mjs"]
   EXT["外部 MCP 客户端"] -->|stdio| MCP["agent/mcp.mjs"]
   API --> AG["导演 Agent<br/>LangGraph · agent/"]
+  API --> X["支线探索<br/>exploration.mjs"]
+  X --> B["创作与评议<br/>agent/explore.mjs"]
+  X --> K
+  X --> S
   AG --> T["工具层 agent/tools.mjs<br/>查节点 · 查路线 · 搜原文<br/>查设定 · 提变更单 · 提设定"]
   MCP --> T
   T --> K["确定性内核<br/>kernel/ · preview.mjs"]
@@ -126,6 +159,7 @@ flowchart TD
 | --- | --- |
 | [`kernel/`](kernel/)、[`preview.mjs`](preview.mjs) | 在副本上应用拟改，校验剧情图，枚举并比较来路，计算影响范围。 |
 | [`agent/`](agent/) | LangGraph 导演工作流、工具调用、核对、人工确认和可续跑检查点。 |
+| [`exploration.mjs`](exploration.mjs)、[`kernel/branch.mjs`](kernel/branch.mjs) | 按版本和起点记录每轮创意与来源。在剧情副本上插入支线，接回主线，用条件控制后续台词。探索时的假设与正式项目设定分开保存。 |
 | [`store.mjs`](store.mjs) | 处理待确认的变更单、版本提交和中断后恢复。 |
 | [`src/components/otome/`](src/components/otome/) | React 工作台、React Flow 剧情图、文字试玩和按路线编排分镜。 |
 | [`packs/otome/`](packs/otome/) | 玩法包：写作规则、规模上限（4 个选择 / 每选择 3 个选项 / 20 个节点 / 5 个结局）、品类专属检查。 |
@@ -143,14 +177,27 @@ flowchart TD
 
 ## 本地试玩
 
-从仓库目录运行。需要 Node.js 22.12 或更新版本。
+需要 Node.js 22.12 或更新版本。
 
 ```bash
+git clone https://github.com/0z821/branch-studio-portfolio.git
+cd branch-studio-portfolio
 npm ci
 npm run dev
 ```
 
-打开[工作台](http://127.0.0.1:4318/?demo=otome)，依次选择 **导演助手 → 回放示例 → 应用到剧情图 → 从改动处试玩**。选择「告诉顾衍」进入办公室。回放使用随仓库附带的运行记录，**无需 API Key**。
+以下两条体验都从《落槌之前》样本 V1 开始，**无需 API Key**。切换体验前，如果已经应用了变更单，请先恢复样本。
+
+**体验支线探索**
+
+1. 打开[支线探索](http://127.0.0.1:4318/?demo=otome&explore=1)，在「预展夜·陆星野」输入「第二个比较有意思，继续衍生」。
+2. 看到「交换秘密」后，输入「把第二个和第一轮的第一个融合」。打开「创意图」可以回看两条来源。
+3. 回到「方案对比」，在「交换的燕子」下点「预览试玩稿 → 开始试玩」，选择「用半只燕子换他的秘密」，到面馆看明信片。
+4. 退出试玩后，点「生成变更单」查看影响范围。只有确认「应用到剧情图」才会保存 V2。
+
+**体验导演改稿**
+
+打开[工作台](http://127.0.0.1:4318/?demo=otome)，依次选择 **导演助手 → 回放示例 → 应用到剧情图 → 从改动处试玩**。选择「告诉顾衍」进入办公室。回放使用随仓库附带的运行记录。
 
 自由改稿需要在「模型设置」填入兼容 OpenAI Chat Completions 且支持工具调用的端点、模型和密钥。工作台还支持导入自有剧本、确认两轮改编方案、管理项目设定和查看导演执行轨迹。
 
@@ -193,18 +240,18 @@ npm run --silent mcp -- --project otome-demo
 
 **自动插场题为 0/3。** 三份提案都产生了阻止级结构问题，例如新条件指向已删除的连线。还有一次把摩托改成出租车，程序判分通过，正文仍留着头盔描写。结构校验和路线比对能覆盖前一类问题，画面语义仍需编剧核对。
 
-以上数字来自原项目留存的真实模型评测。作品集附带题集与评分器、离线回放及回归测试。精简版 POV 模板通过格式与流程验证。
+以上数字来自支线探索上线前的原项目评测。新版的离线样例和自动化测试验证了衍生、融合、试玩和审批流程，尚未用这套题集重新评估模型的创作质量。作品集附带题集与评分器、离线回放及回归测试。
 
 ---
 
 ## 工程质量
 
-134 个单元测试（26 个文件）覆盖内核、存储、Agent 流水线与工具层，17 个 Playwright 用例覆盖工作台主流程。CI 只跑确定性单元测试——真实模型评测要密钥、要花钱、结果不稳定，不适合当红绿灯。
+177 个单元测试（32 个文件）覆盖内核、存储、Agent 流水线与工具层，26 个 Playwright 用例覆盖工作台主流程、跨轮融合、支线试玩、分镜切换与窄屏操作。CI 运行确定性单元测试。真实模型评测需自行配置密钥。
 
 ```bash
 npm test                        # 单元测试
 npm run build                   # 构建
 npx playwright install chromium
-npm run test:e2e                # 端到端
+npm run test:e2e -- --workers=1 # 端到端用例共享同一个样本项目，顺序执行
 npm run eval                    # 真实模型评测（需配置模型，可选）
 ```

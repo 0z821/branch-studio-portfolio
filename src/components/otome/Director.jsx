@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Orbit, Network, Clapperboard, ChevronRight, Plus, X, Workflow, Feather } from "lucide-react";
 import { arrivals } from "../../../kernel/replay.mjs";
 import { describeCond } from "../../../kernel/story.mjs";
 import ExecutionFlow from "./ExecutionFlow.jsx";
 import PatchCard from "./PatchCard.jsx";
 
+import { wantsExploration } from "./references.mjs";
 import { request, streamRun } from "./api.mjs";
 function surroundings(graph, id) {
   const node = graph.nodes.find((n) => n.id === id);
@@ -33,7 +35,7 @@ function surroundings(graph, id) {
     "下游条件段：" + (conditions.join("；") || "无"),
   ].join("\n");
 }
-const noModel = "自由提问和改稿需要配置模型服务。可先看『回放示例』";
+const noModel = "接入模型后，可在这里提问或提出改稿意见";
 const outcomes = {
   discuss: ["ok", "仅讨论，未保存"],
   fact: ["rose", "已记入设定"],
@@ -65,6 +67,8 @@ export default function Director({
   settings,
   onLocate,
   onPlay,
+  onExplore,
+  onSettings,
   onClose,
   onRefresh,
 }) {
@@ -98,7 +102,7 @@ export default function Director({
     server.pendingPatch?.source !== "agent" ? server.pendingPatch : null;
   const mcpPatchId =
     externalPatch?.source === "mcp" ? externalPatch.patch_id : null;
-  const currentPatch = mcpPatchId ? externalPatch : patch || externalPatch;
+  const currentPatch = mcpPatchId || externalPatch?.source === "exploration" ? externalPatch : patch || externalPatch;
   useEffect(() => {
     if (mcpPatchId) {
       setPatch(null);
@@ -266,7 +270,9 @@ export default function Director({
         "/patches/" +
           encodeURIComponent(currentPatch.patch_id) +
           (decision === "apply" ? "/commit" : "/discard"),
-        detail,
+        currentPatch.source === "exploration"
+          ? { ...detail, draftId: currentPatch.draftId, createdAt: server.meta.createdAt }
+          : detail,
       );
       setPatch(null);
       if (decision === "apply") setReport(result);
@@ -331,6 +337,7 @@ export default function Director({
     setDraft(message);
     live({ message, selectedNodeId: nodeId });
   }
+  const sceneTitle = graph.nodes.find((n) => n.id === nodeId)?.data.title;
   function renderEvent(e, i) {
     switch (e.type) {
       case "run_start":
@@ -449,42 +456,46 @@ export default function Director({
   return (
     <aside className="o-panel" aria-label="导演助手">
       <header className="o-panel-head">
-        <span className="o-avatar" aria-hidden="true">
-          ✦
-        </span>
-        <strong>导演助手</strong>
-        <button className="o-btn" onClick={() => setFlowOpen(true)}>执行画布</button>
+        <button className="o-btn ghost" onClick={() => setFlowOpen(true)}>
+          <Workflow size={15} /> 执行画布
+        </button>
         {flowOpen && <ExecutionFlow events={liveEvents} onClose={() => setFlowOpen(false)} />}
-        <button
-          className="o-btn"
-          disabled={busy}
-          onClick={() => changeThread(newId())}
-        >
-          新对话
+        <button className="o-btn ghost" disabled={busy} onClick={() => changeThread(newId())}>
+          <Plus size={16} /> 新对话
         </button>
         {onClose && (
-          <button className="o-btn" onClick={onClose} aria-label="关闭导演助手">
-            关闭
+          <button className="o-btn ghost" onClick={onClose} aria-label="关闭导演助手">
+            <X size={16} />
           </button>
         )}
       </header>
       <div className="o-panel-body">
-        <button
-          className="o-btn"
-          disabled={!canReplay || busy || currentPatch?.source === "agent"}
-          onClick={playExample}
-        >
-          回放示例
-        </button>
-        {!canReplay && (
-          <small>回放示例只能在样本项目的 V1 上演示，可点『重置样本』</small>
+        {!events.length && !currentPatch && !info && (
+          <div className="o-welcome">
+            <span>
+              <Feather size={30} strokeWidth={1.3} />
+            </span>
+            <h2>故事，走向何方？</h2>
+            <p>{sceneTitle ? "从「" + sceneTitle + "」出发" : "选中一幕，试试另一种可能"}</p>
+          </div>
         )}
-        <button
-          className="o-btn"
-          onClick={() => setInfo(surroundings(graph, nodeId))}
-        >
-          查看当前节点的上下游
-        </button>
+        <div className="o-director-actions">
+          <button disabled={busy} onClick={() => onExplore(draft.trim())}>
+            <Orbit size={18} /> 探索支线走向 <ChevronRight size={15} />
+          </button>
+          <button onClick={() => setInfo(surroundings(graph, nodeId))}>
+            <Network size={18} /> 查看当前节点的上下游 <ChevronRight size={15} />
+          </button>
+          <button
+            disabled={
+              !canReplay || busy || ["agent", "exploration"].includes(currentPatch?.source)
+            }
+            onClick={playExample}
+          >
+            <Clapperboard size={18} /> 回放示例 <ChevronRight size={15} />
+          </button>
+          {!canReplay && <small>回放示例仅适用于样本项目 V1</small>}
+        </div>
         {info && (
           <div className="o-msg bot" style={{ whiteSpace: "pre-line" }}>
             {info}
@@ -554,8 +565,10 @@ export default function Director({
         className="o-panel-foot"
         onSubmit={(e) => {
           e.preventDefault();
-          if (configured && !busy && !currentPatch && draft.trim())
-            live({ message: draft.trim(), selectedNodeId: nodeId });
+          if (!configured || busy || currentPatch || !draft.trim()) return;
+          if (wantsExploration(draft))
+            onExplore(draft.trim());
+          else live({ message: draft.trim(), selectedNodeId: nodeId });
         }}
       >
         <div className="o-director-progress" role="status">
@@ -567,13 +580,14 @@ export default function Director({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={
-            !configured
-              ? noModel
-              : currentPatch
-                ? "请先处理待确认的变更单"
-                : "输入意见或提问"
+            !configured ? noModel : currentPatch ? "请先处理待确认的变更单" : "输入意见或提问"
           }
         />
+        {!configured && (
+          <button className="o-btn sm ghost" type="button" onClick={onSettings}>
+            接入模型 <ChevronRight size={13} />
+          </button>
+        )}
         {configured && (
           <button
             className="o-btn primary"

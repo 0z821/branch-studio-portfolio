@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { layoutGraph } from "../src/graph-layout.mjs";
 
 test.beforeEach(async ({ request, page }) => {
   expect(
@@ -157,4 +158,48 @@ test("11 原首页和 revision 保留原入口", async ({ page }) => {
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
     await expect(page.locator(".otome")).toHaveCount(0);
   }
+});
+
+test("自动排布的开场支线能完整显示，同场汇合的选项均可点选", async ({ page }) => {
+  await page.route("**/api/projects/otome-demo", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.graph.nodes = layoutGraph(data.graph.nodes, data.graph.edges);
+    for (const edge of data.graph.edges) {
+      if (edge.target === "n6" && edge.source !== "n4") {
+        edge.label = edge.source === "n3" ? "跟随顾衍" : "留下证据";
+        edge.data.kind = "option";
+      }
+    }
+    await route.fulfill({ response, json: data });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  const captions = page.locator(".o-edge-label");
+  const left = captions.filter({ hasText: "跟随顾衍" });
+  const right = captions.filter({ hasText: "留下证据" });
+  await expect(left).toBeVisible();
+  await expect(right).toBeVisible();
+  const a = await left.boundingBox(), b = await right.boundingBox();
+  expect(a.x + a.width).toBeLessThan(b.x);
+  const area = await page.locator(".o-flow").boundingBox();
+  for (const title of ["预展夜·顾衍", "库房第十七页", "办公室对峙"]) {
+    const box = await node(page, title).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(area.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height);
+  }
+  await left.click();
+  await right.click();
+});
+
+test("窄屏可从目录定位节点，再回到导演选择行动", async ({page}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await click(page, "节点目录");
+  await page.locator(".o-directory").getByRole("button", { name: /预展夜·陆星野/ }).click();
+  await expect(page.locator(".o-directory")).toBeHidden();
+  await expect(page.locator(".o-inspect")).toContainText("段落编辑器");
+  await click(page, "导演助手");
+  await click(page, "探索支线走向");
+  await expect(page.getByLabel("支线起点")).toHaveValue("n4");
 });

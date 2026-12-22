@@ -1,82 +1,475 @@
 .otome .o-textplay {
-  overflow: auto;
+  --play-gutter: clamp(18px, 3.5vw, 72px);
+  --play-glass: rgb(13 19 41 / 72%);
+  --play-line: rgb(255 220 171 / 30%);
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
+  background: var(--o-bg);
+  overflow-wrap: anywhere;
 }
+.otome .o-textplay .o-play-top {
+  position: relative;
+  z-index: 1;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  padding: 12px var(--play-gutter);
+  border-bottom: 1px solid rgb(240 234 255 / 14%);
+  background: var(--play-glass);
+  backdrop-filter: blur(14px);
+}
+.otome .o-play-top strong,
+.otome .o-play-version,
+.otome .o-play-filter,
+.otome .o-play-stats,
+.otome .o-play-clues {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.otome .o-play-top strong {
+  font: 600 20px var(--o-serif);
+  letter-spacing: .1em;
+}
+.otome .o-play-top svg,
+.otome .o-records-toggle span,
+.otome .o-play-top button[aria-expanded="true"],
+.otome .o-scene-title svg {
+  color: var(--o-rose);
+}
+.otome .o-play-top strong svg,
+.otome .o-scene-title svg {
+  fill: currentColor;
+  filter: drop-shadow(0 0 7px #ffdcab85);
+}
+.otome .o-play-version {
+  margin-right: auto;
+  color: var(--o-text-3);
+  font-size: 12px;
+}
+.otome .o-play-version span + span {
+  color: var(--o-lilac);
+}
+.otome .o-play-filter {
+  color: var(--o-text-2);
+  cursor: pointer;
+  margin: 0;
+  min-height: 36px;
+}
+.otome .o-textplay input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+  accent-color: var(--o-rose);
+  color-scheme: dark;
+}
+.otome .o-play-top button {
+  color: var(--o-text);
+  background: transparent;
+  border-color: transparent;
+  min-height: 38px;
+  border-radius: 30px;
+}
+.otome .o-play-top .o-play-exit {
+  border-color: var(--play-line);
+}
+.otome .o-play-top button:hover,
+.otome .o-play-top button[aria-expanded="true"] {
+  background: var(--o-rose-wash);
+}
+.otome .o-play-top p {
+  flex-basis: 100%;
+  color: var(--o-warn);
+}
+
 .otome .o-play-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(190px, 23vw, 320px);
-  gap: 16px;
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
 }
 .otome .o-play-main {
+  flex: 1;
   min-width: 0;
 }
-.otome .o-route-picker,
-.otome .o-play-filter {
-  margin: 12px 22px;
+.otome .o-single-play:not(:empty),
+.otome .o-compare-plays {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 100%;
+  gap: 1px;
+}
+.otome .o-scene-frame,
+.otome .o-play-entry {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+}
+.otome .o-play-art {
+  position: absolute;
+  z-index: -2;
+  inset: -64px 0 0;
+  height: calc(100% + 64px);
+  width: 100%;
+  object-fit: cover;
+  object-position: 57% 42%;
+  pointer-events: none;
+}
+.otome .o-scene-frame::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, #080d2585, transparent 22% 38%, #090e234d 54%, #0b1128f2 84%, #0a1024);
+}
+.otome .o-play-stats {
+  padding: 18px var(--play-gutter);
+  flex-wrap: wrap;
+  max-height: 24%;
+  overflow: auto;
+}
+.otome .o-play-stats strong,
+.otome .o-play-stats .o-meter,
+.otome .o-play-clues {
+  position: relative;
+  background: var(--play-glass);
+  border: 1px solid rgb(233 237 255 / 19%);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  color: var(--o-text);
+  height: auto;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.otome .o-play-stats .o-meter :is(svg, b, .delta) {
+  color: var(--c);
+}
+.otome .o-play-clues {
+  color: var(--o-rose);
+  gap: 5px;
+}
+.otome .o-play-stats .o-meter .delta {
+  position: absolute;
+  right: 0;
+  top: -10px;
+  text-shadow: 0 0 3px var(--o-bg);
+  animation: o-delta-fade 1.5s ease-out forwards;
+}
+
+/* 正文和操作共用画面底部，保留中上部的人物视线。 */
+.otome .o-textplay .o-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 25cqw, 380px);
+  gap: 15px clamp(28px, 4cqw, 78px);
+  width: 100%;
+  margin: auto 0 0;
+  padding: 0 max(5%, (100% - 1440px) / 2) clamp(24px, 5dvh, 72px);
+  text-shadow: 0 1px 4px #05091f;
+}
+.otome .o-stage:has(.o-choices .primary) {
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 14cqw, 260px);
+}
+.otome .o-stage::before {
+  content: "";
+  position: absolute;
+  inset: -80px 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, #0a1129a6 85px, #0a11294d);
+  pointer-events: none;
+}
+.otome .o-stage .o-scene-title {
+  margin: 0;
+  grid-column: 1 / -1;
+  gap: 14px;
+  font-size: clamp(22px, 2cqw, 32px);
+  letter-spacing: .1em;
+}
+.otome .o-stage .o-scene-title span {
+  flex: none;
+  color: var(--o-rose);
+  font-size: 15px;
+  padding: 2px 14px 2px 0;
+  border-right: 1px solid var(--play-line);
+}
+.otome .o-stage .o-scene-title::before {
+  display: none;
+}
+.otome .o-stage .o-scene-title::after {
+  background: linear-gradient(90deg, transparent, var(--play-line) 50%, var(--o-rose));
+}
+.otome .o-script,
+.otome .o-stage .o-choices {
+  max-height: 40dvh;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 10px;
+  margin: 0 -10px;
+}
+.otome .o-textplay ::-webkit-scrollbar { width: 4px; }
+.otome .o-textplay ::-webkit-scrollbar-thumb { background: #ffe4b678; border-radius: 4px; }
+.otome .o-script:focus-visible {
+  outline: 1px solid var(--play-line);
+}
+.otome .o-script .o-line {
+  font: 500 clamp(17px, 1.36cqw, 21px) / 1.85 var(--o-serif);
+  letter-spacing: .035em;
+}
+.otome .o-script .o-line.action {
+  color: var(--o-text-2);
+  font-size: clamp(15px, 1.18cqw, 18px);
+}
+.otome .o-play-effects,
+.otome .o-script .o-seg-when {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.otome .o-play-effects {
+  color: var(--o-ok);
+}
+.otome .o-play-unmet {
+  opacity: .68;
+}
+.otome .o-stage .o-choices {
+  align-self: center;
+}
+.otome .o-stage .o-choices:has(.primary) {
+  align-self: end;
+  justify-items: end;
+}
+.otome .o-stage .o-choices .primary {
+  height: 46px;
+  padding: 0 26px 0 32px;
+  font: 600 17px var(--o-serif);
+  letter-spacing: .15em;
+}
+.otome .o-textplay .o-choice {
+  color: var(--o-text);
+  border-radius: 8px;
+  background: linear-gradient(110deg, #252f50e8, #18213fd1);
+  border-color: var(--play-line);
+  line-height: 1.55;
+  width: 100%;
+}
+.otome .o-choices .o-choice {
+  font: 600 16px / 1.55 var(--o-serif);
+  letter-spacing: .04em;
+  padding: 11px 16px;
+  border-radius: 4px;
+  background: linear-gradient(105deg, #414766bc, #192443bd);
+  backdrop-filter: blur(12px);
+}
+.otome .o-choices .o-choice::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--o-rose);
+  transform: rotate(45deg);
+}
+.otome .o-choices .o-choice span {
+  flex: 1;
+}
+.otome .o-choices .o-choice:is(:hover,:focus-visible)::before {
+  background: var(--o-rose);
+  box-shadow: 0 0 10px var(--o-rose);
+}
+.otome .o-choice svg {
+  color: var(--o-rose);
+}
+.otome .o-textplay .o-choice:hover,
+.otome .o-route-picker :checked + button,
+.otome .o-choices .o-choice:has(.o-tag) {
+  background: linear-gradient(110deg, #644f42, #302b3b);
+  border-color: var(--o-rose);
+}
+.otome .o-choices small:not(.o-tag) {
   display: block;
+  color: var(--o-text-3);
+  font: 12px / 1.6 system-ui, sans-serif;
+}
+.otome .o-choices .o-tag {
+  color: var(--o-rose);
+  margin-left: 6px;
+}
+.otome .o-choices .o-ending {
+  margin: 0;
+  color: var(--c, var(--o-rose));
+  border-radius: 2px;
+  border-inline: 0;
+}
+
+/* 从中途进入时先选来路，试玩后在路线记录内切换。 */
+.otome .o-play-entry {
+  height: 100%;
+  justify-content: center;
+  padding: var(--play-gutter);
+}
+.otome .o-play-entry .o-route-picker,
+.otome .o-play-records {
+  overflow: auto;
+  background: rgb(14 21 45 / 88%);
+  backdrop-filter: blur(22px);
+  padding: 24px;
+  border-left: 1px solid var(--play-line);
+}
+.otome .o-play-entry .o-route-picker {
+  width: min(100%, 510px);
+  padding: clamp(20px, 3cqw, 42px);
+  border: 1px solid var(--play-line);
+  border-radius: 12px;
+}
+.otome .o-play-records {
+  width: clamp(300px, 24vw, 400px);
 }
 .otome .o-route-picker > div {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 12px;
+  margin: 10px 0;
 }
-.otome .o-compare-plays {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.otome .o-route-picker h3,
+.otome .o-play-records h3 {
+  margin-bottom: 12px;
+  font: 600 18px var(--o-serif);
+  letter-spacing: .06em;
+  color: var(--o-rose);
 }
-.otome .o-compare-plays article + article {
-  border-left: 1px solid var(--o-line);
+.otome .o-play-entry h3 {
+  font-size: 23px;
 }
-.otome .o-play-records {
-  background: var(--o-panel);
-  border-left: 1px solid var(--o-line);
-  padding: 18px;
-  align-self: start;
+.otome .o-route-picker p {
+  color: var(--o-text-2);
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+.otome .o-route-picker .o-btn {
+  height: 40px;
+  padding: 0 24px;
+  margin-top: 10px;
+}
+.otome .o-play-records .o-route-picker {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--o-line);
 }
 .otome .o-play-records .o-choice {
-  font-size: 12px;
+  font-size: 13px;
+  padding: 10px 12px;
   line-height: 1.65;
   margin: 6px 0;
-  width: 100%;
 }
 .otome .o-play-records summary {
   cursor: pointer;
   color: var(--o-text-2);
+  padding: 10px 0;
 }
-.otome .o-textplay .o-play-top {
-  flex-wrap: wrap;
-}
-.otome .o-panel-foot textarea {
-  width: 100%;
-  min-height: 56px;
-}
-.otome .o-textplay .o-meter .delta {
-  animation: o-delta-fade 0.5s ease-out forwards;
-}
+
 @keyframes o-delta-fade {
-  0% {
-    opacity: 1;
-    transform: translateY(4px);
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-4px);
+  from { opacity: 1; transform: translateY(4px); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .otome .o-stage { animation: o-stage-in .32s ease-out; }
+  @keyframes o-stage-in {
+    from { opacity: .35; transform: translateY(5px); }
   }
 }
-@media (max-width: 800px) {
-  .otome .o-play-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 959px) {
   .otome .o-play-records {
-    border-left: 0;
-    border-top: 1px solid var(--o-line);
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(400px, 100%);
+    box-shadow: -16px 0 60px #05091f88;
+  }
+  .otome .o-textplay .o-play-top {
+    padding: 8px 14px;
+    gap: 0 10px;
+    justify-content: space-between;
+  }
+  .otome .o-play-top strong {
+    font-size: 16px;
+  }
+  .otome .o-play-version,
+  .otome .o-play-filter {
+    order: 1;
+    font-size: 11px;
+  }
+  .otome .o-play-top button {
+    font-size: 12px;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+}
+@media (max-width: 740px) {
+  .otome .o-play-main {
+    overflow: auto;
   }
   .otome .o-compare-plays {
+    grid-auto-flow: row;
+    grid-auto-rows: 80dvh;
+    height: auto;
+  }
+}
+@container (max-width: 860px) {
+  .otome .o-play-art {
+    inset: 0;
+    height: 78%;
+    object-position: 61% 38%;
+    mask-image: linear-gradient(black 57%, transparent);
+  }
+  .otome .o-textplay .o-scene-frame .o-stage {
     grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 14px 4.5%;
+    max-height: 67%;
+    overflow: auto;
+    background: linear-gradient(#0a112980, #0a1129d9 90px, #0a112970);
+  }
+  .otome .o-stage::before { display: none; }
+  .otome .o-compare-plays .o-stage {
+    height: 56%;
+    grid-template-rows: max-content 1fr max-content;
+  }
+  .otome .o-play-entry .o-route-picker {
+    margin-top: auto;
+    max-height: 66%;
+  }
+  .otome .o-script,
+  .otome .o-stage .o-choices {
+    padding: 2px 0;
+    margin: 0;
+    max-height: none;
+    overflow: visible;
+    min-height: auto;
+  }
+  .otome .o-stage .o-scene-title {
+    font-size: 20px;
+    gap: 10px;
+  }
+  .otome .o-script .o-line {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .otome .o-play-stats {
+    padding: 10px 4.5%;
+    gap: 5px;
+  }
+  .otome .o-play-stats .o-meter,
+  .otome .o-play-clues {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .otome .o-choices .o-choice {
+    padding-block: 9px;
   }
 }

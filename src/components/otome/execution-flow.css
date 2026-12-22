@@ -22,3 +22,25 @@
 .df-diff{font:12px/1.5 ui-monospace,monospace;margin-bottom:12px}.df-diff>div{padding:5px 0;border-bottom:1px solid #34434e;display:grid;grid-template-columns:minmax(60px,1.1fr) minmax(40px,1fr) 12px minmax(40px,1fr);gap:4px;overflow-wrap:anywhere}.df-diff b{font-weight:500;color:#c5d8e7}.df-diff code:last-child{color:#9fe2c9}
 
 .df-prompts div{display:grid;gap:3px;margin-top:5px}.df-prompts div div{display:flex;align-items:center;gap:8px;font-size:12px}.df-prompts b{color:#aecfef;font-weight:500;min-width:84px}.df-prompts code{font:12px monospace;color:#91dfc2}.df-prompts em{font-style:normal;font-size:11px;color:#e4b97f}
+
+/* The debugger is portalled to the document body. Keep the route status colors. */
+.df-dialog { color:#f6f5ff; border-color:#536183; background:#0d1329; }
+.df-dialog::backdrop { background:#030717bc; backdrop-filter:blur(4px); }
+.df-head,.df-foot,.df-dialog .df-legend,.df-detail { background:#141c35; border-color:#394566; }
+.df-head h2 { font-family:"Songti SC","Noto Serif SC",serif; letter-spacing:.07em; }
+.df-head>svg,.df-detail>small { color:#ffdcab; }
+.df-dialog :is(select,button:not(.df-next)) { background-color:#1b2543; border-color:#46567e; }
+.df-dialog button:not(:disabled):hover { border-color:#ffdcab; }
+.df-dialog .df-next { color:#342439; background:linear-gradient(120deg,#fff3d9,#edc28e); }
+.df-canvas { background:linear-gradient(#0d1329cc,#111835ef), url(/otome/harbor.webp) center / cover; }
+.df-dialog .df-canvas .react-flow { background:none; }
+.df-card:not(.current) { background:#1a2340; }
+.df-detail :is(.df-io,details pre) { background:#0d1329; }
+@media(max-width:600px) {
+  .df-head { gap:5px; }
+  .df-head h2 { font-size:13px; }
+  .df-head>svg { display:none; }
+  .df-foot { flex-wrap:wrap; }
+  .df-foot span { font-size:11px; }
+  .df-timeline button { flex:none; }
+}

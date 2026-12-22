@@ -3,9 +3,9 @@ import { AssetImage } from './AssetWorkspace.jsx';
 import { selectedAssetImage } from '../assets.mjs';
 import { playableVideo } from '../video-card.mjs';
 
-export function FilmPreview({video, videoKey, grade, failed, autoPlay, onError, onEnded}) {
+export function FilmPreview({video, poster, videoKey, grade, failed, autoPlay, onError, onEnded}) {
   const screenRef = useRef();
-  return <div className="film-screen" ref={screenRef}><div className="film-screen-tools"><button disabled={!video} onClick={()=>screenRef.current?.requestFullscreen?.()}>全屏预览</button><button disabled={!video} onClick={()=>{const a=document.createElement('a');a.href=video;a.download='分镜视频.mp4';a.click();}}>下载视频</button></div>{video && !failed ? <video key={videoKey} className={grade} src={video} controls autoPlay={autoPlay} onError={onError} onEnded={onEnded}/> : <div className="production-empty"><span>▷</span><p>{failed?'视频无法播放': '该分镜尚无视频'}</p><small>在右侧关联当前分镜的视频版本</small></div>}</div>;
+  return <div className="film-screen" ref={screenRef}><div className="film-screen-tools"><button disabled={!video} onClick={()=>screenRef.current?.requestFullscreen?.()}>全屏预览</button><button disabled={!video} onClick={()=>{const a=document.createElement('a');a.href=video;a.download='分镜视频.mp4';a.click();}}>下载视频</button></div>{video && !failed ? <video key={videoKey} className={grade} src={video} poster={poster} controls autoPlay={autoPlay} onError={onError} onEnded={onEnded}/> : <div className="production-empty"><span>▷</span><p>{failed?'视频无法播放': '该分镜尚无视频'}</p><small>在右侧关联当前分镜的视频版本</small></div>}</div>;
 }
 
 export default function NodeProduction({ projectAssets = [], onAssets, node, result, onSave, onClose, onGenerate, busy, onImport, onExport, error, options, onOptions, canGenerate }) {

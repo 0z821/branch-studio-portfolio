@@ -185,6 +185,8 @@ export async function createAppServer({
         ".css": "text/css",
         ".json": "application/json",
         ".svg": "image/svg+xml",
+        ".webp": "image/webp",
+        ".mp4": "video/mp4",
         ".txt": "text/plain",
         ".md": "text/plain",
       };
