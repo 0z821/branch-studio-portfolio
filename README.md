@@ -4,7 +4,7 @@
 
 **面向编剧的乙女向互动影游创作工作台**
 
-从一场戏出发，比较三个走向，挑一个继续写，或把两轮创意融合成一条能试玩的支线。
+把短剧改成玩家能选择结局的互动故事。导入剧本后，编剧可以设计选项和结局，在剧情图上改稿、衍生或融合支线，试玩后按选定路线制作分镜。
 
 ![Node](https://img.shields.io/badge/Node-%E2%89%A5%2022.12-5FA04E?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -12,21 +12,9 @@
 ![MCP](https://img.shields.io/badge/MCP-stdio-6E4AFF)
 ![Tests](https://img.shields.io/badge/tests-177%20unit%20%2B%2026%20e2e-2EA043)
 
-[技术演示](#技术演示--1-分-45-秒) · [支线探索](#支线探索) · [视频制作](#视频制作) · [功能总览](#功能总览) · [改稿示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
+[功能总览](#功能总览) · [支线探索](#支线探索) · [视频制作](#视频制作) · [改稿示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
 
 </div>
-
----
-
-## 技术演示 · 1 分 45 秒
-
-[![播放《心动由你》技术演示，支线衍生与融合](docs/images/demo-cover.jpg)](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4)
-
-[▶ 在线播放](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4) · [下载 MP4（1080p，约 9.5 MB）](https://raw.githubusercontent.com/0z821/branch-studio-portfolio/f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4)
-
-这段演示使用《落槌之前》的离线样例，实录编剧怎样从三个走向中选出第二个，继续衍生，再把第一轮的线索写进新支线。
-
-[00:23 继续衍生](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=23.5) · [00:37 跨轮融合](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=37.1) · [00:52 试玩新支线](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=52.1) · [01:16 对照原路线](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=76.2) · [01:26 核对变更单](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=86.3)
 
 ---
 
