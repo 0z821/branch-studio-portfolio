@@ -12,9 +12,21 @@
 ![MCP](https://img.shields.io/badge/MCP-stdio-6E4AFF)
 ![Tests](https://img.shields.io/badge/tests-177%20unit%20%2B%2026%20e2e-2EA043)
 
-[支线探索](#支线探索) · [视频制作](#视频制作) · [技术演示](#技术演示--1-分-45-秒) · [功能总览](#功能总览) · [改稿示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
+[技术演示](#技术演示--1-分-45-秒) · [支线探索](#支线探索) · [视频制作](#视频制作) · [功能总览](#功能总览) · [改稿示例](#一句意见改两场戏) · [系统架构](#系统架构) · [本地试玩](#本地试玩) · [评测](#评测与已知限制)
 
 </div>
+
+---
+
+## 技术演示 · 1 分 45 秒
+
+[![播放《心动由你》技术演示，支线衍生与融合](docs/images/demo-cover.jpg)](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4)
+
+[▶ 在线播放](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4) · [下载 MP4（1080p，约 9.5 MB）](https://raw.githubusercontent.com/0z821/branch-studio-portfolio/f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4)
+
+这段演示使用《落槌之前》的离线样例，实录编剧怎样从三个走向中选出第二个，继续衍生，再把第一轮的线索写进新支线。
+
+[00:23 继续衍生](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=23.5) · [00:37 跨轮融合](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=37.1) · [00:52 试玩新支线](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=52.1) · [01:16 对照原路线](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=76.2) · [01:26 核对变更单](https://cdn.jsdelivr.net/gh/0z821/branch-studio-portfolio@f46b11d937fec21c5d2bb137099d841c62d20529/docs/demo/branch-studio-technical-demo.mp4#t=86.3)
 
 ---
 
@@ -45,12 +57,6 @@
 [![《落槌之前》制作页，左侧切换本场四个镜头，右侧核对这条路线的正文](docs/images/otome-production.jpg)](public/otome/film/arrival.mp4)
 
 [查看首镜预览](public/otome/film/arrival.mp4) · 每镜 15 秒，以静态插画配合浮尘动效展示构图。画面取自随项目附带的素材，人物保持静止。右侧可以根据当前路线的正文另行生成分镜脚本。
-
-## 技术演示 · 1 分 45 秒
-
-[![点击播放：心动由你技术演示](docs/images/demo-cover.jpg)](docs/demo/branch-studio-technical-demo.mp4)
-
-**▶ 点击封面播放**（1 分 45 秒 · 约 3 MB）。这段演示录制于界面改版前，展示从上传原作、确定分支到回放路线和核对修改影响的过程。上方截图展示当前版本。
 
 ---
 
